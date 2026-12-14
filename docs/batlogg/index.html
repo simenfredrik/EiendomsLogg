@@ -328,8 +328,8 @@ input[type=text],input[type=tel]{box-sizing:border-box}
 
 <script>
 /* ===== Innstillinger: lim inn fra Supabase → Project Settings → API ===== */
-const SUPABASE_URL = 'https://DITT-PROSJEKT.supabase.co';
-const SUPABASE_ANON_KEY = 'DIN-ANON-PUBLIC-KEY';
+const SUPABASE_URL = 'https://kvbnmdjrdgeqfaagmjgt.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_MNuDMBcXuYAa1PmpYKcMHg_s_timlb3'; // offentlig nøkkel, trygg å ha på nettsiden
 const TABELL = 'pilot_interesse';
 /* ======================================================================= */
 
@@ -456,7 +456,7 @@ form.addEventListener('submit', async (ev) => {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABELL}`, {
       method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      headers: Object.assign({ apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, SUPABASE_ANON_KEY.startsWith('eyJ') ? { Authorization: `Bearer ${SUPABASE_ANON_KEY}` } : {}),
       body: JSON.stringify({ navn, verksted, telefon, kilde: location.hostname || 'lokal' })
     });
     if (!res.ok) throw new Error(res.status);
