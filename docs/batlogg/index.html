@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Båtlogg for verksteder – digitalt servicehefte</title>
+<meta name="description" content="Registrer jobben, så får båteieren servicehistorikken på mobilen – med verkstedets logo. Pilotprogram 2027 for båtverksteder i Agder.">
+<meta property="og:title" content="Båtlogg – digitalt servicehefte for båtverksteder">
+<meta property="og:description" content="Kundene får historikken på mobilen, og påminnelser før sesongen bringer båten tilbake til dere. Fem pilotplasser i Agder.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B1F2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1F2E'/%3E%3Cpath d='M6 22c2.5 2 5 2 7.5 0s5-2 7.5 0 5 2 7.5 0' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9 18l2-6h10l2 6' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#F7F5F0}
+a{color:#0E6B70}a:hover{color:#0B1F2E}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid #0E6B70;outline-offset:2px}
+.dots{background-image:radial-gradient(rgba(14,107,112,0.16) 1px,transparent 1.4px);background-size:22px 22px}
+button{font-family:inherit}
+input[type=text],input[type=tel]{box-sizing:border-box}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1F2E; background: #F7F5F0; min-height: 100vh; -webkit-font-smoothing: antialiased">
+
+<header style="border-bottom: 1px solid #E3E1DA; background: #F7F5F0">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+    <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0B1F2E; font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 21px">
+      <span style="width: 34px; height: 34px; border-radius: 9px; background: #0B1F2E; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"></path><path d="M5 14.5l1.5-5h11l1.5 5"></path><path d="M12 9.5V3l4 3"></path></svg>
+      </span>
+      Båtlogg <span style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #0E6B70; background: #E8F2F2; padding: 4px 9px; border-radius: 6px">for verksteder</span>
+    </a>
+    <nav aria-label="Hovedmeny" style="display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15px; font-weight: 500; align-items: center">
+      <a href="#fordeler" style="text-decoration: none; color: #2C3E4A">Fordeler</a>
+      <a href="#hvordan" style="text-decoration: none; color: #2C3E4A">Slik fungerer det</a>
+      <a href="#pilot" style="text-decoration: none; background: #0B1F2E; color: #FFFFFF; padding: 11px 18px; border-radius: 10px; font-weight: 600">Bli pilotverksted</a>
+    </nav>
+  </div>
+</header>
+
+<section class="dots">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(40px, 7vw, 72px) 24px clamp(56px, 8vw, 96px); display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+    <div style="flex: 1 1 460px; min-width: 0">
+      <div style="display: inline-flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; background: #FFFFFF; border: 1px solid #E3E1DA; padding: 6px 14px 6px 6px; border-radius: 999px">
+        <span style="background: #0E6B70; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px">Pilot 2027</span>
+        5 plasser for verksteder i Agder
+      </div>
+      <h1 style="margin: 24px 0 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(36px, 6.6vw, 58px); font-weight: 800; line-height: 1.03; letter-spacing: -0.035em">Digitalt servicehefte for båtene dere har inne.</h1>
+      <p style="margin: 24px 0 0; font-size: 20px; line-height: 1.55; color: #4A5B67; max-width: 540px">Registrer jobben, så får kunden historikken på mobilen – med deres logo. Påminnelser før sesongen bringer båten tilbake til dere.</p>
+      <div style="margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px">
+        <a href="#pilot" style="background: #E46F2C; color: #1A1206; text-decoration: none; font-weight: 700; font-size: 16px; padding: 16px 24px; border-radius: 11px">Bli pilotverksted</a>
+        <a href="#demo" style="background: #FFFFFF; color: #0B1F2E; border: 1px solid #C9C5BA; text-decoration: none; font-weight: 600; font-size: 16px; padding: 15px 22px; border-radius: 11px">Prøv demoen</a>
+      </div>
+      <div style="margin-top: 20px; font-size: 14px; color: #4A5B67">Gratis hele sesongen 2027 for pilotverksteder. Ingen binding.</div>
+    </div>
+
+    <!-- dashboard mockup -->
+    <div style="flex: 1 1 520px; min-width: 0">
+      <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; box-shadow: 0 40px 80px -40px rgba(11,31,46,0.5); overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 7px; padding: 12px 16px; background: #F1EFE9; border-bottom: 1px solid #E3E1DA">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #D9D5CB"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #D9D5CB"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #D9D5CB"></span>
+          <span style="margin-left: 12px; font-size: 12px; color: #6B7A84">Båtlogg · Verksted</span>
+          <span style="margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0B1F2E; background: #E3E1DA; padding: 3px 7px; border-radius: 4px">Eksempeldata</span>
+        </div>
+        <div style="padding: 20px 20px 8px; display: flex; flex-wrap: wrap; gap: 12px">
+          <div style="flex: 1 1 120px; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px"><div style="font-size: 12px; color: #6B7A84">Båter i registeret</div><div style="margin-top: 4px; font-family: 'Inter Tight', sans-serif; font-size: 26px; font-weight: 800">184</div></div>
+          <div style="flex: 1 1 120px; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px"><div style="font-size: 12px; color: #6B7A84">Jobber denne uka</div><div style="margin-top: 4px; font-family: 'Inter Tight', sans-serif; font-size: 26px; font-weight: 800">23</div></div>
+          <div style="flex: 1 1 120px; border: 1px solid #CFE3E3; background: #E8F2F2; border-radius: 12px; padding: 14px"><div style="font-size: 12px; color: #2C3E4A">Påminnelser i mars</div><div style="margin-top: 4px; font-family: 'Inter Tight', sans-serif; font-size: 26px; font-weight: 800; color: #0E6B70">61</div></div>
+        </div>
+        <div style="padding: 8px 20px 20px; overflow-x: auto">
+          <div style="min-width: 460px; font-size: 13px">
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1fr; gap: 10px; padding: 10px 4px; color: #6B7A84; font-weight: 600; border-bottom: 1px solid #E3E1DA"><span>Båt</span><span>Eier</span><span>Siste jobb</span><span>Neste</span></div>
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1fr; gap: 10px; padding: 12px 4px; border-bottom: 1px solid #EEECE6; align-items: center"><strong style="font-weight: 600">Daycruiser 19'</strong><span>K. Berg</span><span>Årsservice · 12.03</span><span style="color: #0E6B70; font-weight: 600">Sjøsetting</span></div>
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1fr; gap: 10px; padding: 12px 4px; border-bottom: 1px solid #EEECE6; align-items: center"><strong style="font-weight: 600">Snekke 21'</strong><span>T. Lund</span><span>Ny impeller · 08.03</span><span style="color: #0E6B70; font-weight: 600">Bunnstoff</span></div>
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1fr; gap: 10px; padding: 12px 4px; border-bottom: 1px solid #EEECE6; align-items: center"><strong style="font-weight: 600">RIB 6,2 m</strong><span>M. Aas</span><span>Anoder · 02.03</span><span style="color: #6B7A84">Opplag okt.</span></div>
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1fr; gap: 10px; padding: 12px 4px; align-items: center"><strong style="font-weight: 600">Seilbåt 30'</strong><span>H. Dahl</span><span>Riggsjekk · 27.02</span><span style="color: #0E6B70; font-weight: 600">Service</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="border-top: 1px solid #E3E1DA; background: #FFFFFF">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 24px">
+    <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0E6B70">Våren på et båtverksted</p>
+    <h2 style="margin: 12px 0 0; max-width: 760px; font-family: 'Inter Tight', sans-serif; font-size: clamp(30px, 5vw, 44px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em">Dere gjør jobben. Kunden ser den aldri.</h2>
+    <div style="margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px">
+      <div style="padding: 32px; border-radius: 18px; background: #F7F5F0; border: 1px solid #E3E1DA">
+        <div style="font-size: 14px; font-weight: 700; color: #6B5F4A; letter-spacing: 0.06em; text-transform: uppercase">I dag</div>
+        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 16px; font-size: 17px; line-height: 1.5; color: #3B3427">
+          <div style="display: flex; gap: 12px"><span style="color: #A0927A; font-weight: 700">✕</span>Kunder ringer og spør hva som ble gjort i fjor</div>
+          <div style="display: flex; gap: 12px"><span style="color: #A0927A; font-weight: 700">✕</span>Påminnelser om service sendes for hånd – eller glemmes</div>
+          <div style="display: flex; gap: 12px"><span style="color: #A0927A; font-weight: 700">✕</span>Historikken ligger i fakturasystemet, der kunden aldri ser den</div>
+          <div style="display: flex; gap: 12px"><span style="color: #A0927A; font-weight: 700">✕</span>Når båten selges, vet ingen at det var dere som tok vare på den</div>
+        </div>
+      </div>
+      <div style="padding: 32px; border-radius: 18px; background: #0B1F2E; color: #FFFFFF">
+        <div style="font-size: 14px; font-weight: 700; color: #9FCBCC; letter-spacing: 0.06em; text-transform: uppercase">Med Båtlogg</div>
+        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 16px; font-size: 17px; line-height: 1.5; color: #E6EEF2">
+          <div style="display: flex; gap: 12px"><span style="color: #6FD0C8; font-weight: 700">✓</span>Kunden finner svaret selv på mobilen</div>
+          <div style="display: flex; gap: 12px"><span style="color: #6FD0C8; font-weight: 700">✓</span>Påminnelser går automatisk før sjøsetting og opplag</div>
+          <div style="display: flex; gap: 12px"><span style="color: #6FD0C8; font-weight: 700">✓</span>Hver jobb blir synlig, med bilder og faktura</div>
+          <div style="display: flex; gap: 12px"><span style="color: #6FD0C8; font-weight: 700">✓</span>Salgsrapporten viser verkstedets navn til neste eier</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fordeler" style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 24px">
+  <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0E6B70">Fordeler</p>
+  <h2 style="margin: 12px 0 0; max-width: 720px; font-family: 'Inter Tight', sans-serif; font-size: clamp(30px, 5vw, 44px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em">Jobben dere allerede gjør, blir verdt mer for kunden.</h2>
+  <div style="margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px">
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 18px; padding: 32px">
+      <span style="width: 48px; height: 48px; border-radius: 12px; background: #E8F2F2; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></span>
+      <h3 style="margin: 20px 0 8px; font-size: 21px; font-weight: 700">Kundene kommer tilbake</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">Automatiske påminnelser før sjøsetting og opplag, med en knapp for å bestille time hos dere.</p>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 18px; padding: 32px">
+      <span style="width: 48px; height: 48px; border-radius: 12px; background: #E8F2F2; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></span>
+      <h3 style="margin: 20px 0 8px; font-size: 21px; font-weight: 700">Færre telefoner</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">«Hva gjorde dere på båten i fjor?» Kunden ser svaret selv, når som helst.</p>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 18px; padding: 32px">
+      <span style="width: 48px; height: 48px; border-radius: 12px; background: #E8F2F2; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"></path></svg></span>
+      <h3 style="margin: 20px 0 8px; font-size: 21px; font-weight: 700">Navnet deres følger båten</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">Når båten selges, viser rapporten hvem som har tatt vare på den. Det er reklame som virker.</p>
+    </div>
+  </div>
+</section>
+
+<section id="regnestykke" style="max-width: 1200px; margin: 0 auto; padding: 0 24px clamp(64px, 9vw, 104px)">
+  <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 24px; padding: clamp(22px, 3.5vw, 44px); display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+    <div style="flex: 1 1 420px; min-width: 0">
+      <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0E6B70">Regn på det selv</p>
+      <h2 style="margin: 12px 0 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(26px, 3.8vw, 34px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">Hva er det verdt om noen flere kunder kommer tilbake?</h2>
+      <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #4A5B67">Juster tallene til deres verksted. Tallene som står der nå er bare et utgangspunkt.</p>
+      <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 18px">
+        <div><div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 600"><span>Båter dere servicerer i året</span><span style="color: #0E6B70"><span data-bind="boatsLabel"></span></span></div>
+          <div style="margin-top: 8px; display: flex; gap: 8px"><button type="button" data-click="boatsDown" aria-label="Færre båter" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">−</button><div style="flex: 1; height: 44px; border-radius: 10px; background: #F1EFE9; overflow: hidden"><div data-style="boatsBar"></div></div><button type="button" data-click="boatsUp" aria-label="Flere båter" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">+</button></div></div>
+        <div><div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 600"><span>Ekstra båter som kommer tilbake</span><span style="color: #0E6B70"><span data-bind="shareLabel"></span></span></div>
+          <div style="margin-top: 8px; display: flex; gap: 8px"><button type="button" data-click="shareDown" aria-label="Lavere andel" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">−</button><div style="flex: 1; height: 44px; border-radius: 10px; background: #F1EFE9; overflow: hidden"><div data-style="shareBar"></div></div><button type="button" data-click="shareUp" aria-label="Høyere andel" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">+</button></div></div>
+        <div><div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 600"><span>Snittbeløp per servicejobb</span><span style="color: #0E6B70"><span data-bind="jobLabel"></span></span></div>
+          <div style="margin-top: 8px; display: flex; gap: 8px"><button type="button" data-click="jobDown" aria-label="Lavere beløp" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">−</button><div style="flex: 1; height: 44px; border-radius: 10px; background: #F1EFE9; overflow: hidden"><div data-style="jobBar"></div></div><button type="button" data-click="jobUp" aria-label="Høyere beløp" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">+</button></div></div>
+      </div>
+    </div>
+    <div style="flex: 1 1 320px; min-width: 0; background: #0B1F2E; color: #FFFFFF; border-radius: 20px; padding: 32px">
+      <div style="font-size: 15px; color: #C2D0D8">Ekstra omsetning i året</div>
+      <div style="margin-top: 6px; font-family: 'Inter Tight', sans-serif; font-size: clamp(40px, 6vw, 56px); font-weight: 800; letter-spacing: -0.03em"><span data-bind="totalLabel"></span></div>
+      <div style="margin-top: 8px; font-size: 15px; color: #C2D0D8"><span data-bind="extraLabel"></span></div>
+      <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid #23405A; font-size: 14px; line-height: 1.6; color: #9FB3C0">Bare et regnestykke, ikke et løfte. Piloten er til for å finne ut hva det faktisk blir hos dere.</div>
+    </div>
+  </div>
+</section>
+
+<section id="hvordan" style="background: #0B1F2E; color: #FFFFFF">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 24px">
+    <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9FCBCC">Slik fungerer det</p>
+    <h2 style="margin: 12px 0 0; max-width: 760px; font-family: 'Inter Tight', sans-serif; font-size: clamp(29px, 4.8vw, 42px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em">Tre steg. Ingen nytt system å lære.</h2>
+    <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 28px">
+      <div style="display: flex; gap: 16px"><span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #36506A; color: #9FCBCC; font-family: 'Inter Tight', sans-serif; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span><div><h3 style="margin: 6px 0 6px; font-size: 18px; font-weight: 700">Registrer jobben</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C2D0D8">Velg båten og kryss av hva som er gjort. Legg ved bilde eller faktura hvis dere vil.</p></div></div>
+      <div style="display: flex; gap: 16px"><span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #36506A; color: #9FCBCC; font-family: 'Inter Tight', sans-serif; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span><div><h3 style="margin: 6px 0 6px; font-size: 18px; font-weight: 700">Kunden får historikken</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C2D0D8">Båteieren får varsel og ser jobben i båtens servicehefte – med deres logo.</p></div></div>
+      <div style="display: flex; gap: 16px"><span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #36506A; color: #9FCBCC; font-family: 'Inter Tight', sans-serif; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><div><h3 style="margin: 6px 0 6px; font-size: 18px; font-weight: 700">Påminnelse neste sesong</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C2D0D8">Før sjøsetting eller service får kunden et varsel som peker tilbake til dere.</p></div></div>
+    </div>
+
+    <div id="demo" style="margin-top: 56px; border: 1px solid #23405A; background: #12293A; border-radius: 24px; padding: clamp(20px, 3vw, 36px); display: flex; flex-wrap: wrap; gap: 36px; align-items: center">
+      <div style="flex: 1 1 440px; min-width: 0">
+        <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #0B1F2E; background: #9FCBCC; padding: 5px 11px; border-radius: 999px">Prøv selv</div>
+        <h3 style="margin: 14px 0 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(22px, 3vw, 28px); font-weight: 800; letter-spacing: -0.02em">Registrer en jobb – se den hos kunden</h3>
+
+        <div style="margin-top: 24px; font-size: 13px; font-weight: 600; color: #9FB3C0; letter-spacing: 0.06em; text-transform: uppercase">1 · Velg båt</div>
+        <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px">
+          <div data-list="boats" style="display: contents"></div>
+        </div>
+
+        <div style="margin-top: 22px; font-size: 13px; font-weight: 600; color: #9FB3C0; letter-spacing: 0.06em; text-transform: uppercase">2 · Hva er gjort?</div>
+        <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px">
+          <div data-list="jobs" style="display: contents"></div>
+        </div>
+
+        <button type="button" data-click="save" data-style="saveStyle"><span data-bind="saveLabel"></span></button>
+        <p style="margin: 12px 0 0; font-size: 13px; color: #9FB3C0">Eksempeldata. Ingenting lagres.</p>
+      </div>
+
+      <div style="flex: 0 1 290px; min-width: 0; margin: 0 auto">
+        <div id="kunde-mobil" style="width: 280px; max-width: 100%; height: 560px; background: #050F18; border-radius: 44px; padding: 10px; box-sizing: border-box; box-shadow: 0 40px 80px -30px rgba(0,0,0,0.7); border: 1px solid #23405A; position: relative">
+          <div style="width: 100%; height: 100%; background: #F7F5F0; color: #0B1F2E; border-radius: 35px; overflow: hidden; display: flex; flex-direction: column; position: relative">
+            <div data-if="flash">
+              <div style="position: absolute; left: 10px; right: 10px; top: 10px; z-index: 2; background: rgba(255,255,255,0.97); border: 1px solid #E3E1DA; border-radius: 16px; padding: 10px 12px; box-shadow: 0 12px 24px -12px rgba(11,31,46,0.5); display: flex; gap: 10px; align-items: center">
+                <span style="flex: none; width: 30px; height: 30px; border-radius: 8px; background: #0B1F2E; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"></path><path d="M5 14.5l1.5-5h11l1.5 5"></path></svg></span>
+                <span style="font-size: 12px; line-height: 1.35"><strong style="display: block; font-weight: 700">Ditt verksted</strong><span data-bind="flashText"></span></span>
+              </div>
+            </div>
+            <div style="padding: 22px 18px 14px; background: #FFFFFF; border-bottom: 1px solid #E3E1DA; display: flex; gap: 10px; align-items: center">
+              <span style="width: 38px; height: 38px; border-radius: 10px; border: 1.5px dashed #A9B3B9; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #6B7A84">LOGO</span>
+              <span><strong style="display: block; font-size: 14px; font-weight: 700">Ditt verksted</strong><span style="font-size: 12px; color: #6B7A84">Servicehefte</span></span>
+            </div>
+            <div style="padding: 16px 18px 4px">
+              <div style="font-family: 'Inter Tight', sans-serif; font-size: 18px; font-weight: 700"><span data-bind="boatName"></span></div>
+              <div style="font-size: 12px; color: #6B7A84"><span data-bind="entryCount"></span></div>
+            </div>
+            <div style="margin: 10px 18px 0; display: flex; flex-direction: column; overflow: hidden">
+              <div data-list="entries" style="display: contents"></div>
+            </div>
+            <div style="margin: auto 18px 20px; border: 1px solid #C9C5BA; text-align: center; padding: 11px; border-radius: 10px; font-size: 13px; font-weight: 600">Del rapport ved salg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pilot" style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 24px">
+  <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: stretch">
+    <div style="flex: 1 1 440px; min-width: 0">
+      <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0E6B70">Pilotprogram 2027</p>
+      <h2 style="margin: 12px 0 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(29px, 4.8vw, 42px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em">Vi ser etter fem verksteder i Agder.</h2>
+      <p style="margin: 18px 0 0; font-size: 17px; line-height: 1.6; color: #4A5B67">Båtlogg er under utvikling. Som pilotverksted får dere bruke det gratis og være med å bestemme hvordan det skal fungere i en travel sesong.</p>
+      <div style="margin-top: 28px; display: flex; flex-direction: column; gap: 14px; font-size: 16px; color: #2C3E4A">
+        <div style="display: flex; gap: 12px"><span style="color: #0E6B70; font-weight: 800">✓</span>Gratis hele sesongen 2027</div>
+        <div style="display: flex; gap: 12px"><span style="color: #0E6B70; font-weight: 800">✓</span>Vi setter det opp med deres logo og kunder</div>
+        <div style="display: flex; gap: 12px"><span style="color: #0E6B70; font-weight: 800">✓</span>Direkte linje til utvikleren – ønsker blir bygget</div>
+        <div style="display: flex; gap: 12px"><span style="color: #0E6B70; font-weight: 800">✓</span>Fast pilotpris etter sesongen, ingen binding</div>
+      </div>
+      <p style="margin: 24px 0 0; font-size: 15px; color: #6B7A84">Det eneste vi ber om: en kort prat i måneden om hva som fungerer og hva som ikke gjør det.</p>
+    </div>
+    <div style="flex: 1 1 400px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 20px; padding: 32px; box-shadow: 0 30px 60px -40px rgba(11,31,46,0.4)">
+      <div data-if="notSent">
+        <h3 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-size: 24px; font-weight: 800">Book en 10-minutters prat</h3>
+        <p style="margin: 8px 0 0; font-size: 15px; color: #4A5B67">Vi tar kontakt innen to virkedager.</p>
+        <form id="pilot-form" novalidate style="margin-top: 22px; display: flex; flex-direction: column; gap: 14px">
+          <div><label for="v-navn" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px">Navn</label><input id="v-navn" name="navn" required maxlength="200" type="text" autocomplete="name" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 14px; font-size: 16px; border: 1px solid #C9C5BA; border-radius: 10px; background: #FFFFFF; color: #0B1F2E"></div>
+          <div><label for="v-firma" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px">Verksted</label><input id="v-firma" name="verksted" required maxlength="200" type="text" autocomplete="organization" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 14px; font-size: 16px; border: 1px solid #C9C5BA; border-radius: 10px; background: #FFFFFF; color: #0B1F2E"></div>
+          <div><label for="v-tlf" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px">Telefon</label><input id="v-tlf" name="telefon" required maxlength="200" type="tel" autocomplete="tel" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 14px; font-size: 16px; border: 1px solid #C9C5BA; border-radius: 10px; background: #FFFFFF; color: #0B1F2E"></div>
+          <input type="text" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px">
+          <p id="form-feil" role="alert" style="display: none; margin: 0; font-size: 14px; color: #A3361A"></p>
+          <button id="send-knapp" type="submit" style="margin-top: 6px; height: 52px; font-size: 16px; font-weight: 700; border: 0; border-radius: 11px; background: #E46F2C; color: #1A1206; cursor: pointer">Meld interesse</button>
+        </form>
+      </div>
+      <div data-if="sent">
+        <div style="padding: 40px 0; text-align: center">
+          <div style="width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: #E8F2F2; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E6B70" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></div>
+          <h3 style="margin: 18px 0 6px; font-family: 'Inter Tight', sans-serif; font-size: 24px; font-weight: 800">Takk!</h3>
+          <p style="margin: 0; font-size: 15px; color: #4A5B67">Vi ringer deg innen to virkedager.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background: #FFFFFF; border-top: 1px solid #E3E1DA; border-bottom: 1px solid #E3E1DA">
+  <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 24px">
+    <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0E6B70">Pilotplanen</p>
+    <h2 style="margin: 12px 0 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(29px, 4.8vw, 42px); font-weight: 800; letter-spacing: -0.025em">Klart før sjøsettingen starter</h2>
+    <div style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 20px">
+      <div style="border-top: 3px solid #0E6B70; padding-top: 18px">
+        <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0E6B70">Januar</div>
+        <h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Prat og oppsett</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5B67">Ti minutter for å se om det passer. Vi legger inn logo og kontaktinfo.</p>
+      </div>
+      <div style="border-top: 3px solid #0E6B70; padding-top: 18px">
+        <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0E6B70">Februar – mars</div>
+        <h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Test på noen båter</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5B67">Dere prøver på et lite utvalg kunder. Vi justerer etter det dere sier.</p>
+      </div>
+      <div style="border-top: 3px solid #0E6B70; padding-top: 18px">
+        <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0E6B70">April – oktober</div>
+        <h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Hele sesongen</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5B67">Brukes i den travle perioden. En kort prat i måneden om hva som må bli bedre.</p>
+      </div>
+      <div style="border-top: 3px solid #E46F2C; padding-top: 18px">
+        <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #B4511A">November</div>
+        <h3 style="margin: 8px 0 6px; font-size: 19px; font-weight: 700">Dere bestemmer</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A5B67">Fortsett til fast pilotpris, eller avslutt. Kundene beholder historikken sin uansett.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 24px">
+  <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: center; background: #E8F2F2; border: 1px solid #CFE3E3; border-radius: 22px; padding: clamp(24px, 4vw, 44px)">
+    <div style="flex: none; width: 88px; height: 88px; border-radius: 22px; background: #0B1F2E; display: flex; align-items: center; justify-content: center">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"></path><path d="M5 14.5l1.5-5h11l1.5 5"></path><path d="M12 9.5V3l4 3"></path></svg>
+    </div>
+    <div style="flex: 1 1 520px; min-width: 0">
+      <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0E6B70">Hvem står bak</p>
+      <h2 style="margin: 10px 0 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(24px, 3.6vw, 30px); font-weight: 800; letter-spacing: -0.02em">Lokalt, lite og bygget sammen med verkstedene</h2>
+      <p style="margin: 14px 0 0; font-size: 17px; line-height: 1.6; color: #2C3E4A">Båtlogg lages av Simen Aadnevik i Enkel Orden AS, her i Agder. Jeg kjøper og selger brukte båter selv, og har sett hvor lite historikk som følger med. Derfor bygger jeg Båtlogg sammen med verkstedene – ikke for dem.</p>
+    </div>
+  </div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 0 24px clamp(64px, 9vw, 104px)">
+  <h2 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(27px, 4.4vw, 38px); font-weight: 800; letter-spacing: -0.025em">Spørsmål fra verksteder</h2>
+  <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 0 48px">
+    <div style="padding: 22px 0; border-top: 1px solid #E3E1DA"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Må vi bytte fakturasystem?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">Nei. Båtlogg kommer i tillegg. Dere legger ved fakturaen som PDF eller bilde.</p></div>
+    <div style="padding: 22px 0; border-top: 1px solid #E3E1DA"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Hva koster det for båteierne?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">Ingenting. Servicehistorikken fra dere er gratis for kunden.</p></div>
+    <div style="padding: 22px 0; border-top: 1px solid #E3E1DA"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Hva skjer etter piloten?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">Dere får en fast pilotpris. Vil dere ikke fortsette, slutter dere – kundene beholder historikken sin.</p></div>
+    <div style="padding: 22px 0; border-top: 1px solid #E3E1DA"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Hva koster det etter piloten?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">En fast månedspris per verksted, ikke per båt. Prisen settes sammen med pilotverkstedene, og de låser den.</p></div>
+    <div style="padding: 22px 0; border-top: 1px solid #E3E1DA"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Hvor mye tid tar det i en travel uke?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">Målet er at en jobb registreres på et par klikk. Tar det lenger tid i piloten, er det det første vi fikser.</p></div>
+    <div style="padding: 22px 0; border-top: 1px solid #E3E1DA"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Hvem ser dataene?</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5B67">Dere ser jobbene dere har gjort. Båteieren bestemmer hvem som får se båtens historikk.</p></div>
+  </div>
+</section>
+
+<section style="background: #0B1F2E; color: #FFFFFF">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 80px 28px 60px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
+    <div style="flex: 1 1 520px; min-width: 0">
+      <h2 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(28px, 4.6vw, 40px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em">Klar for sesongen 2027 før kundene ringer.</h2>
+      <p style="margin: 12px 0 0; font-size: 17px; color: #C2D0D8">Fem pilotplasser i Agder. Ti minutter er nok til å se om det passer dere.</p>
+    </div>
+    <a href="#pilot" style="background: #E46F2C; color: #1A1206; text-decoration: none; font-weight: 700; font-size: 17px; padding: 17px 26px; border-radius: 12px">Bli pilotverksted</a>
+  </div>
+  <div style="max-width: 1200px; margin: 0 auto; padding: 28px 28px 36px; border-top: 1px solid #1F3A50; display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: space-between; font-size: 14px; color: #9FB3C0">
+    <span>Båtlogg · Et produkt fra Enkel Orden AS</span>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ===== Innstillinger: lim inn fra Supabase → Project Settings → API ===== */
+const SUPABASE_URL = 'https://DITT-PROSJEKT.supabase.co';
+const SUPABASE_ANON_KEY = 'DIN-ANON-PUBLIC-KEY';
+const TABELL = 'pilot_interesse';
+/* ======================================================================= */
+
+let comp, vals;
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(patch) { Object.assign(this.state, patch); render(); }
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      sent: false, boatsN: 150, share: 5, job: 4000, boat: 'a', picked: [], flash: false, flashText: '',
+      logs: {
+        a: [{ title: 'Vinteropplag inne', date: 'Okt. 2025 – mars 2026' }, { title: 'Bunnstoff og anoder', date: '04.04.2025' }, { title: 'Årsservice motor', date: '18.03.2025' }],
+        b: [{ title: 'Ny impeller', date: '08.03.2026' }, { title: 'Årsservice motor', date: '11.03.2025' }],
+        c: [{ title: 'Nye anoder', date: '02.03.2026' }]
+      }
+    };
+  }
+  renderVals() {
+    const B = [
+      { id: 'a', name: "Daycruiser 19'", owner: 'K. Berg' },
+      { id: 'b', name: "Snekke 21'", owner: 'T. Lund' },
+      { id: 'c', name: 'RIB 6,2 m', owner: 'M. Aas' }
+    ];
+    const J = ['Årsservice motor', 'Ny impeller', 'Anoder', 'Bunnstoff', 'Klargjøring', 'Vinteropplag'];
+    const st = this.state;
+    const boat = B.find((b) => b.id === st.boat);
+    const boats = B.map((b) => {
+      const on = b.id === st.boat;
+      return { ...b, pressed: on ? 'true' : 'false',
+        pick: () => this.setState({ boat: b.id, picked: [], flash: false }),
+        style: 'text-align: left; cursor: pointer; min-height: 60px; padding: 12px 14px; border-radius: 12px; font-family: inherit; ' +
+          (on ? 'background: #FFFFFF; color: #0B1F2E; border: 2px solid #9FCBCC' : 'background: transparent; color: #FFFFFF; border: 1px solid #36506A') };
+    });
+    const jobs = J.map((label) => {
+      const on = st.picked.includes(label);
+      return { label, pressed: on ? 'true' : 'false',
+        toggle: () => this.setState({ picked: on ? st.picked.filter((x) => x !== label) : st.picked.concat(label) }),
+        style: 'cursor: pointer; min-height: 44px; padding: 10px 14px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 600; ' +
+          (on ? 'background: #9FCBCC; color: #0B1F2E; border: 1px solid #9FCBCC' : 'background: transparent; color: #E6EEF2; border: 1px solid #36506A') };
+    });
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const kr = (x) => x.toLocaleString('nb-NO').replace(/,/g, ' ') + ' kr';
+    const extra = Math.round(st.boatsN * st.share / 100);
+    const bar = (p) => 'height: 100%; width: ' + Math.round(p * 100) + '%; background: #0E6B70; transition: width 200ms ease';
+    const n = st.picked.length;
+    const save = () => {
+      if (!n) return;
+      const entry = { title: st.picked.join(' + '), date: '15.03.2026 · faktura vedlagt', isNew: true };
+      const old = (st.logs[st.boat] || []).map((e) => ({ ...e, isNew: false }));
+      this.setState({ logs: { ...st.logs, [st.boat]: [entry].concat(old) }, picked: [], flash: true,
+        flashText: n === 1 ? 'Ny jobb registrert på båten din.' : n + ' nye jobber registrert på båten din.' });
+    };
+    const list = st.logs[st.boat] || [];
+    const entries = list.slice(0, 5).map((e) => ({ ...e, isNew: !!e.isNew,
+      rowStyle: 'display: flex; gap: 10px; padding: 10px 8px; margin: 0 -8px; border-radius: 10px; ' + (e.isNew ? 'background: #FDEBDF' : 'background: transparent'),
+      dotStyle: 'flex: none; margin-top: 4px; width: 10px; height: 10px; border-radius: 50%; background: ' + (e.isNew ? '#E46F2C' : '#0E6B70') }));
+    return {
+      sent: st.sent, notSent: !st.sent, send: () => this.setState({ sent: true }),
+      boatsLabel: st.boatsN + ' båter', shareLabel: st.share + ' %', jobLabel: kr(st.job),
+      boatsDown: () => this.setState({ boatsN: clamp(st.boatsN - 25, 25, 600) }), boatsUp: () => this.setState({ boatsN: clamp(st.boatsN + 25, 25, 600) }),
+      shareDown: () => this.setState({ share: clamp(st.share - 1, 1, 30) }), shareUp: () => this.setState({ share: clamp(st.share + 1, 1, 30) }),
+      jobDown: () => this.setState({ job: clamp(st.job - 500, 1000, 20000) }), jobUp: () => this.setState({ job: clamp(st.job + 500, 1000, 20000) }),
+      boatsBar: bar(st.boatsN / 600), shareBar: bar(st.share / 30), jobBar: bar(st.job / 20000),
+      totalLabel: kr(extra * st.job), extraLabel: extra + (extra === 1 ? ' ekstra båt' : ' ekstra båter') + ' × ' + kr(st.job),
+      boats, jobs, save, flash: st.flash, flashText: st.flashText,
+      boatName: boat.name, entryCount: list.length + (list.length === 1 ? ' oppføring' : ' oppføringer'),
+      entries,
+      saveLabel: n ? 'Lagre jobb (' + n + ')' : 'Velg minst én jobb',
+      saveStyle: 'margin-top: 24px; width: 100%; height: 52px; border: 0; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; ' +
+        (n ? 'background: #E46F2C; color: #1A1206; cursor: pointer' : 'background: #23405A; color: #9FB3C0; cursor: default')
+    };
+  }
+}
+
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const templates = {
+  boats: (b) => `<button type="button" aria-pressed="${b.pressed}" style="${b.style}"><span style="display: block; font-size: 15px; font-weight: 700">${esc(b.name)}</span><span style="display: block; margin-top: 2px; font-size: 13px; opacity: 0.8">${esc(b.owner)}</span></button>`,
+  jobs: (j) => `<button type="button" aria-pressed="${j.pressed}" style="${j.style}">${esc(j.label)}</button>`,
+  entries: (e) => `<div style="${e.rowStyle}"><span style="${e.dotStyle}"></span><span style="font-size: 12px; min-width: 0"><strong style="display: block; font-size: 13px; font-weight: 600">${esc(e.title)}</strong><span style="color: #6B7A84">${esc(e.date)}</span></span>${e.isNew ? '<span style="margin-left: auto; flex: none; align-self: flex-start; font-size: 10px; font-weight: 700; color: #FFFFFF; background: #E46F2C; padding: 2px 7px; border-radius: 999px">NY</span>' : ''}</div>`
+};
+const clickKey = { boats: 'pick', jobs: 'toggle' };
+
+function render() {
+  vals = comp.renderVals();
+  document.querySelectorAll('[data-bind]').forEach((el) => { el.textContent = vals[el.dataset.bind] ?? ''; });
+  document.querySelectorAll('[data-style]').forEach((el) => { el.setAttribute('style', vals[el.dataset.style] || ''); });
+  document.querySelectorAll('[data-if]').forEach((el) => { el.style.display = vals[el.dataset.if] ? '' : 'none'; });
+  document.querySelectorAll('[data-list]').forEach((el) => {
+    const name = el.dataset.list, items = vals[name] || [];
+    el.innerHTML = items.map(templates[name]).join('');
+    const key = clickKey[name];
+    if (key) [...el.children].forEach((child, i) => child.addEventListener('click', () => items[i][key]()));
+  });
+}
+
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-click]');
+  if (el && vals && typeof vals[el.dataset.click] === 'function') {
+    const hadde = el.dataset.click === 'save' && vals.saveLabel.startsWith('Lagre');
+    vals[el.dataset.click]();
+    if (hadde && innerWidth < 900) document.getElementById('kunde-mobil').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+});
+
+const form = document.getElementById('pilot-form');
+const feil = document.getElementById('form-feil');
+const knapp = document.getElementById('send-knapp');
+function visFeil(tekst) { feil.textContent = tekst; feil.style.display = tekst ? 'block' : 'none'; }
+
+form.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  visFeil('');
+  const data = Object.fromEntries(new FormData(form));
+  if (data.nettside) return; // skjult felt fylt ut = robot
+  const navn = (data.navn || '').trim(), verksted = (data.verksted || '').trim(), telefon = (data.telefon || '').trim();
+  if (!navn || !verksted || !telefon) return visFeil('Fyll inn navn, verksted og telefon.');
+  if (!/^[+\d][\d\s-]{4,20}$/.test(telefon)) return visFeil('Sjekk telefonnummeret.');
+  if (SUPABASE_URL.includes('DITT-PROSJEKT')) return visFeil('Skjemaet er ikke koblet til ennå. Ring eller send e-post i mellomtiden.');
+  knapp.disabled = true; knapp.textContent = 'Sender …';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABELL}`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ navn, verksted, telefon, kilde: location.hostname || 'lokal' })
+    });
+    if (!res.ok) throw new Error(res.status);
+    comp.setState({ sent: true });
+  } catch (e) {
+    visFeil('Noe gikk galt. Prøv igjen, eller ring oss.');
+  } finally {
+    knapp.disabled = false; knapp.textContent = 'Meld interesse';
+  }
+});
+
+comp = new Component({});
+render();
+</script>
+</body>
+</html>
