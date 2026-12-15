@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../felles.css?v=2">
+<link rel="stylesheet" href="../felles.css?v=3">
 </head>
 <body>
 <header class="topp">
@@ -109,11 +109,14 @@ async function rute() {
       return visLoggInn(knytt);
     }
     if (knytt) return knyttBat(knytt);
+    if (del[0] === 'logginn' || del[0] === 'registrer') { history.replaceState(null, '', location.pathname + location.search + '#/'); return rute(); }
     if (del[0] === 'opprett-verksted') return visOpprettVerksted();
     if (del[0] === 'mine' && del[1]) return visEierBat(del[1]);
     if (del[0] === 'mine') return visMine();
     if (S.verksted) {
+      if (del[0] === 'bat' && del[1] && del[2] === 'qr') return visQr(del[1]);
       if (del[0] === 'bat' && del[1]) return visBat(del[1]);
+      if (del[0] === 'importer') return visImport();
       if (del[0] === 'ny-bat') return visNyBat();
       if (del[0] === 'neste') return visNeste();
       if (del[0] === 'innstillinger') return visInnstillinger();
@@ -180,6 +183,7 @@ function visRegistrer(som) {
         <div class="felt"><label for="passord">Passord</label><input id="passord" name="passord" type="password" autocomplete="new-password" minlength="8" required><div class="hjelp">Minst 8 tegn.</div></div>
         <button class="knapp primar" type="submit" style="width:100%">Opprett konto</button>
       </form>
+      <p class="hjelp" style="margin:12px 0 0">Les hvordan vi behandler opplysninger i <a href="../personvern/" target="_blank" rel="noopener">personvernerklæringen</a>.</p>
       <p style="margin:16px 0 0;font-size:15px">Har du konto? <a href="#/logginn">Logg inn</a></p>
     </div>
   </div>`);
@@ -278,26 +282,54 @@ async function visBaater() {
   tegnMeny('baater');
   const baater = await sjekk(await sb.from('bl_bat').select('id, navn, aar, motor, reg_nr, eier_navn, eier_user_id, neste_service_dato, neste_service_hva').eq('verksted_id', S.verksted.id).order('navn'));
   const pilot = S.verksted.pilot_til ? `<span class="merke teal">Gratis pilot til ${dato(S.verksted.pilot_til)}</span>` : '';
+  const grupper = {
+    alle: () => true,
+    forfalt: (b) => b.neste_service_dato && dagerTil(b.neste_service_dato) < 0,
+    snart: (b) => b.neste_service_dato && dagerTil(b.neste_service_dato) >= 0 && dagerTil(b.neste_service_dato) <= 30,
+    uten: (b) => !b.neste_service_dato
+  };
+  const antall = (k) => baater.filter(grupper[k]).length;
+  const harJobb = baater.length ? (await sjekk(await sb.from('bl_jobb').select('id').eq('verksted_id', S.verksted.id).limit(1))).length > 0 : false;
+  const steg = [
+    [S.verksted.verifisert, 'Verifiser verkstedet med org.nr', '#/innstillinger'],
+    [baater.length > 0, 'Legg inn båter – eller importer kundelisten', '#/importer'],
+    [harJobb, 'Registrer første jobb på en båt', baater[0] ? '#/bat/' + baater[0].id : '#/ny-bat'],
+    [baater.some((b) => b.neste_service_dato), 'Sett «neste service» så påminnelsene virker', baater[0] ? '#/bat/' + baater[0].id : '#/ny-bat']
+  ];
+  const ferdige = steg.filter((x) => x[0]).length;
+  const komIGang = ferdige < steg.length ? `<div class="kort kom-i-gang"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3>Kom i gang</h3><span class="meta">${ferdige} av ${steg.length} ferdig</span></div>
+    <div class="framdrift" aria-hidden="true"><span style="width:${Math.round(ferdige / steg.length * 100)}%"></span></div>
+    <ol>${steg.map(([ok, tekst, lenke]) => `<li class="${ok ? 'ferdig' : ''}">${ok ? `<span>✓</span>${esc(tekst)}` : `<span>○</span><a href="${lenke}">${esc(tekst)}</a>`}</li>`).join('')}</ol></div>` : '';
+  const flis = (k, tekst, klasse = '') => `<button type="button" class="tall-flis ${klasse}" data-filter="${k}" aria-pressed="${k === 'alle'}"><b>${antall(k)}</b><span>${tekst}</span></button>`;
   vis(`
   <div class="hode">
     <div><h1>${esc(S.verksted.navn)}</h1><p class="under">${baater.length} ${baater.length === 1 ? 'båt' : 'båter'} i registeret ${pilot}</p></div>
-    <a class="knapp primar" href="#/ny-bat">+ Ny båt</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="knapp lys" href="#/importer">Importer fra Excel</a><a class="knapp primar" href="#/ny-bat">+ Ny båt</a></div>
   </div>
   ${S.verksted.verifisert ? '' : `<div class="verifisert nei" style="margin-bottom:16px"><span>⚠️</span><span>Verkstedet er ikke verifisert ennå. Kundene ser oppføringene deres som «ikke verifisert». <a href="#/innstillinger">Legg inn org.nr</a></span></div>`}
-  ${baater.length ? `<div class="felt"><label for="sok" class="skjult">Søk</label><input id="sok" type="search" placeholder="Søk på båt, eier eller reg.nr."></div>` : ''}
+  ${komIGang}
+  ${baater.length ? `<div class="tall-rad">${flis('alle', 'Alle båter')}${flis('forfalt', 'Forfalt service', antall('forfalt') ? 'rod' : '')}${flis('snart', 'Service innen 30 dager', antall('snart') ? 'oransje' : '')}${flis('uten', 'Uten neste service')}</div>
+  <div class="felt"><label for="sok" class="skjult">Søk</label><input id="sok" type="search" placeholder="Søk på båt, eier eller reg.nr."></div>` : ''}
   <div class="liste" id="liste"></div>`);
   const liste = document.getElementById('liste');
-  const tegn = (q = '') => {
-    const ql = q.toLowerCase();
-    const utvalg = baater.filter((b) => !ql || [b.navn, b.eier_navn, b.reg_nr, b.motor].some((x) => (x || '').toLowerCase().includes(ql)));
+  let filter = 'alle';
+  const tegn = () => {
+    const ql = (document.getElementById('sok')?.value || '').toLowerCase();
+    const utvalg = baater.filter(grupper[filter]).filter((b) => !ql || [b.navn, b.eier_navn, b.reg_nr, b.motor].some((x) => (x || '').toLowerCase().includes(ql)));
     liste.innerHTML = utvalg.length ? utvalg.map((b) => `
       <a class="listepost" href="#/bat/${b.id}">
         <span><strong>${esc(b.navn)}</strong>${b.aar ? ' · ' + esc(b.aar) : ''}<br><span class="meta">${esc(b.eier_navn || 'Ingen eier registrert')}${b.reg_nr ? ' · ' + esc(b.reg_nr) : ''}</span></span>
         <span style="text-align:right">${nesteMerke(b)}${b.eier_user_id ? '<br><span class="meta">Eier har konto</span>' : ''}</span>
-      </a>`).join('') : `<div class="kort tom">${baater.length ? 'Ingen treff.' : 'Ingen båter ennå. Legg inn den første båten du har inne.'}</div>`;
+      </a>`).join('') : (baater.length ? '<div class="kort tom">Ingen treff.</div>' : `<div class="kort tom"><p style="margin:0 0 14px">Ingen båter ennå.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="knapp primar" href="#/ny-bat">Legg inn første båt</a><a class="knapp lys" href="#/importer">Har dere kundeliste i Excel? Importer den</a></div></div>`);
   };
   tegn();
-  const sok = document.getElementById('sok'); if (sok) sok.oninput = () => tegn(sok.value);
+  const sok = document.getElementById('sok'); if (sok) sok.oninput = tegn;
+  document.querySelectorAll('[data-filter]').forEach((k) => k.onclick = () => {
+    filter = k.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', x === k));
+    tegn();
+  });
 }
 
 function nesteMerke(b) {
@@ -404,7 +436,8 @@ async function visBat(id) {
           ${b.eier_epost ? `<a class="knapp lys liten" href="${esc(mailto(b.eier_epost, 'Servicehefte for ' + b.navn, `Hei${b.eier_navn ? ' ' + b.eier_navn.split(' ')[0] : ''},\n\nHer er servicehefte for ${b.navn}. Der ser du alt vi har gjort på båten, og når neste service er.\n\n${lenke}\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`))}">Send på e-post</a>` : ''}
           ${b.eier_telefon ? `<a class="knapp lys liten" href="sms:${esc(b.eier_telefon.replace(/\s/g, ''))}?&body=${encodeURIComponent('Servicehefte for ' + b.navn + ' fra ' + S.verksted.navn + ': ' + lenke)}">SMS</a>` : ''}
         </div>
-        <button class="lenkeknapp" id="nylenke" type="button" style="margin-top:12px;font-size:14px">Lag ny lenke (den gamle slutter å virke)</button>
+        <a class="knapp lys liten" href="#/bat/${id}/qr" style="margin-top:10px">QR-klistremerker til båten</a>
+        <button class="lenkeknapp" id="nylenke" type="button" style="display:block;margin-top:12px;font-size:14px">Lag ny lenke (den gamle slutter å virke)</button>
       </div>
       <div class="kort">
         <h3>Eier</h3>
@@ -602,6 +635,157 @@ function verifiseringKort(v, admin) {
     <div class="verifisert nei" style="margin:10px 0 14px"><span>⚠️</span><span>Ikke verifisert. Kundene ser oppføringene som «ikke verifisert».</span></div>
     ${admin ? `<p id="vm" class="melding" hidden></p><div class="felt"><label for="vo">Organisasjonsnummer</label><input id="vo" name="orgnr" inputmode="numeric" maxlength="11" placeholder="9 siffer"><div class="hjelp">Sjekkes mot Brønnøysundregistrene. Kan ikke byttes etterpå.</div></div><button class="knapp primar liten" type="submit">Verifiser</button>` : '<p class="hjelp">Administratoren kan verifisere verkstedet.</p>'}
   </form>`;
+}
+
+// ---------- verksted: QR-klistremerker ----------
+async function visQr(id) {
+  tegnMeny('baater');
+  const b = await sjekk(await sb.from('bl_bat').select('id, navn, reg_nr').eq('id', id).single());
+  const token = await sjekk(await sb.rpc('bl_hent_lenke', { p_bat: id }));
+  const lenke = lenkeTil(token);
+  vis(`<div class="hode ikke-utskrift"><div><a href="#/bat/${id}">← ${esc(b.navn)}</a><h1 style="margin-top:6px">QR-klistremerker</h1>
+      <p class="under">Skriv ut på A4 (gjerne etikettark eller vannfast papir) og fest ett i båten, f.eks. ved rattet eller i motorrommet. Den som skanner, ser serviceheftet.</p></div>
+      <button class="knapp primar" type="button" onclick="window.print()">Skriv ut</button></div>
+    <div class="qr-ark" id="ark"><p class="tom">Lager QR-kode …</p></div>`);
+  try {
+    const { default: qrcode } = await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
+    const qr = qrcode(0, 'M'); qr.addData(lenke); qr.make();
+    const svg = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    const v = S.verksted;
+    const merke = `<div class="qr-merke"><div class="qr-kode">${svg}</div><div class="qr-tekst">
+      <span class="qr-over">Servicehefte</span><strong>${esc(b.navn)}</strong>${b.reg_nr ? `<span>${esc(b.reg_nr)}</span>` : ''}
+      <span class="qr-skann">Skann for servicehistorikk</span>
+      <span class="qr-verksted">${esc(v.navn)}${v.verifisert ? ' ✓' : ''}${v.telefon ? '<br>' + esc(v.telefon) : ''}</span></div></div>`;
+    document.getElementById('ark').innerHTML = merke.repeat(8);
+  } catch (e) {
+    document.getElementById('ark').innerHTML = `<div class="melding feil">Klarte ikke å lage QR-koden. Sjekk nettet og prøv igjen.</div>`;
+  }
+}
+
+// ---------- verksted: import fra Excel/CSV ----------
+const IMPORT_FELT = [
+  ['navn', 'Merke og modell *', /^(båt|baat|modell|merke|båttype|type|navn på båt|båtnavn)/i],
+  ['aar', 'Årsmodell', /(år|aar|årsmodell|year)/i],
+  ['motor', 'Motor', /motor|engine/i],
+  ['reg_nr', 'Reg.nr.', /reg/i],
+  ['skrognr', 'Skrognr.', /skrog|hin|cin/i],
+  ['eier_navn', 'Eier – navn', /(eier|kunde|owner|navn)/i],
+  ['eier_epost', 'Eier – e-post', /(e-?post|mail)/i],
+  ['eier_telefon', 'Eier – mobil', /(tlf|telefon|mobil|phone)/i],
+  ['neste_service_dato', 'Neste service – dato', /(neste.*(dato|service)|service.*dato)/i],
+  ['neste_service_hva', 'Neste service – hva', /(neste.*hva|hva)/i]
+];
+function lesTabell(tekst) {
+  const linjer = tekst.replace(/\r/g, '').split('\n').filter((l) => l.trim());
+  if (!linjer.length) return [];
+  const forste = linjer[0];
+  const skille = forste.includes('\t') ? '\t' : (forste.split(';').length >= forste.split(',').length ? ';' : ',');
+  const delLinje = (l) => {
+    const ut = []; let cur = '', q = false;
+    for (let i = 0; i < l.length; i++) {
+      const c = l[i];
+      if (c === '"') { if (q && l[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (c === skille && !q) { ut.push(cur); cur = ''; }
+      else cur += c;
+    }
+    ut.push(cur); return ut.map((x) => x.trim());
+  };
+  return linjer.map(delLinje);
+}
+function tolkDato(v) {
+  if (!v) return null; v = String(v).trim();
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  m = v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+  return null;
+}
+async function visImport() {
+  tegnMeny('baater');
+  vis(`<div class="hode"><div><a href="#/baater">← Båter</a><h1 style="margin-top:6px">Importer båter</h1>
+      <p class="under">Har dere kundeliste i Excel eller fakturasystemet? Ta den med inn på et par minutter.</p></div></div>
+    <div class="kort" style="max-width:860px">
+      <h3>1. Lim inn eller last opp</h3>
+      <p class="hjelp" style="margin:4px 0 12px">Marker radene i Excel <strong>med overskriftsraden</strong>, kopier og lim inn her. Eller last opp en .xlsx- eller .csv-fil. Én båt per rad.</p>
+      <p id="m" class="melding" hidden></p>
+      <div class="felt"><label for="lim" class="skjult">Lim inn</label><textarea id="lim" rows="6" placeholder="Båt&#9;Årsmodell&#9;Motor&#9;Eier&#9;E-post&#9;Mobil&#10;Askeladden C61&#9;2016&#9;Suzuki DF150&#9;Ola Nordmann&#9;ola@eksempel.no&#9;912 34 567"></textarea></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="knapp mork liten" type="button" id="les">Les inn teksten</button>
+        <label class="knapp lys liten" style="cursor:pointer">Velg fil …<input type="file" id="fil" accept=".csv,.txt,.xlsx,.xls" hidden></label>
+      </div>
+    </div>
+    <div id="steg2"></div>`);
+  const m = document.getElementById('m');
+  const eksisterende = await sjekk(await sb.from('bl_bat').select('navn, reg_nr, eier_navn').eq('verksted_id', S.verksted.id));
+  const regFinnes = new Set(eksisterende.map((b) => (b.reg_nr || '').replace(/\s/g, '').toUpperCase()).filter(Boolean));
+  const parFinnes = new Set(eksisterende.map((b) => ((b.navn || '') + '|' + (b.eier_navn || '')).toLowerCase()));
+
+  const vis2 = (rader) => {
+    if (rader.length < 2) return melding(m, 'Fant ingen rader. Husk å ta med overskriftsraden og minst én båt.');
+    if (rader.length > 501) return melding(m, 'Maks 500 båter om gangen. Del opp listen.');
+    melding(m, '');
+    const hode = rader[0], data = rader.slice(1);
+    const brukt = new Set();
+    const gjett = {};
+    for (const [felt, , re] of IMPORT_FELT) {
+      const i = hode.findIndex((h, idx) => !brukt.has(idx) && re.test(h));
+      if (i >= 0) { gjett[felt] = i; brukt.add(i); }
+    }
+    const valg = (felt) => `<select data-felt="${felt}"><option value="">– ikke importer –</option>${hode.map((h, i) => `<option value="${i}" ${gjett[felt] === i ? 'selected' : ''}>${esc(h || 'Kolonne ' + (i + 1))}</option>`).join('')}</select>`;
+    const steg2 = document.getElementById('steg2');
+    steg2.innerHTML = `<div class="kort" style="max-width:860px"><h3>2. Sjekk kolonnene</h3>
+      <p class="hjelp" style="margin:4px 0 12px">Vi har gjettet hvilke kolonner som er hva. Rett der det er feil.</p>
+      <div class="import-felt">${IMPORT_FELT.map(([felt, navn]) => `<label><span>${navn}</span>${valg(felt)}</label>`).join('')}</div>
+      <div id="forhand"></div></div>`;
+    const oppdater = () => {
+      const kart = {}; steg2.querySelectorAll('select').forEach((s) => { if (s.value !== '') kart[s.dataset.felt] = +s.value; });
+      const ut = [], hopp = { tom: 0, dup: 0 };
+      for (const r of data) {
+        const g = (f) => (kart[f] != null ? (r[kart[f]] || '').trim() : '') || null;
+        const rad = { verksted_id: S.verksted.id };
+        for (const [felt] of IMPORT_FELT) rad[felt] = g(felt);
+        if (!rad.navn) { hopp.tom++; continue; }
+        const aar = parseInt(rad.aar, 10); rad.aar = aar >= 1900 && aar <= 2100 ? aar : null;
+        rad.neste_service_dato = tolkDato(rad.neste_service_dato);
+        const reg = (rad.reg_nr || '').replace(/\s/g, '').toUpperCase();
+        if ((reg && regFinnes.has(reg)) || parFinnes.has(((rad.navn || '') + '|' + (rad.eier_navn || '')).toLowerCase())) { hopp.dup++; continue; }
+        ut.push(rad);
+      }
+      const vist = ut.slice(0, 5);
+      document.getElementById('forhand').innerHTML = `
+        <h3 style="margin-top:22px">3. Forhåndsvisning</h3>
+        <div style="overflow-x:auto;margin-top:8px"><table class="import-tabell"><thead><tr><th>Båt</th><th>År</th><th>Motor</th><th>Eier</th><th>E-post</th><th>Mobil</th><th>Neste service</th></tr></thead>
+        <tbody>${vist.map((x) => `<tr><td>${esc(x.navn)}</td><td>${esc(x.aar || '')}</td><td>${esc(x.motor || '')}</td><td>${esc(x.eier_navn || '')}</td><td>${esc(x.eier_epost || '')}</td><td>${esc(x.eier_telefon || '')}</td><td>${x.neste_service_dato ? dato(x.neste_service_dato) : ''}</td></tr>`).join('')}</tbody></table></div>
+        ${ut.length > 5 ? `<p class="hjelp">… og ${ut.length - 5} til.</p>` : ''}
+        ${hopp.dup ? `<p class="hjelp">${hopp.dup} rader hoppes over fordi båten finnes fra før.</p>` : ''}
+        ${hopp.tom ? `<p class="hjelp">${hopp.tom} rader mangler merke/modell og hoppes over.</p>` : ''}
+        <p id="im" class="melding" hidden></p>
+        <button class="knapp primar" type="button" id="importer" ${ut.length ? '' : 'disabled'}>Importer ${ut.length} ${ut.length === 1 ? 'båt' : 'båter'}</button>`;
+      document.getElementById('importer').onclick = async (ev) => {
+        const k = ev.target; k.disabled = true; k.textContent = 'Importerer …';
+        try {
+          for (let i = 0; i < ut.length; i += 100) await sjekk(await sb.from('bl_bat').insert(ut.slice(i, i + 100)));
+          location.hash = '#/baater';
+        } catch (e) { melding(document.getElementById('im'), feiltekst(e)); k.disabled = false; k.textContent = `Importer ${ut.length} båter`; }
+      };
+    };
+    steg2.querySelectorAll('select').forEach((s) => s.onchange = oppdater);
+    oppdater();
+    steg2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  document.getElementById('les').onclick = () => vis2(lesTabell(document.getElementById('lim').value));
+  document.getElementById('fil').onchange = async (ev) => {
+    const fil = ev.target.files[0]; if (!fil) return;
+    try {
+      if (/\.xlsx?$/i.test(fil.name)) {
+        melding(m, 'Leser Excel-filen …', 'ok');
+        const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+        const bok = XLSX.read(await fil.arrayBuffer(), { type: 'array', cellDates: true });
+        const ark = bok.Sheets[bok.SheetNames[0]];
+        const rader = XLSX.utils.sheet_to_json(ark, { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' }).map((r) => r.map((c) => String(c ?? '').trim())).filter((r) => r.some(Boolean));
+        vis2(rader);
+      } else vis2(lesTabell(await fil.text()));
+    } catch (e) { melding(m, 'Klarte ikke å lese filen. Prøv å lagre den som CSV, eller lim inn fra Excel.'); }
+  };
 }
 
 // ---------- båteier ----------
