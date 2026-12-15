@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../felles.css?v=3">
+<link rel="stylesheet" href="../felles.css?v=4">
 <style>
 .rapport{max-width:760px;margin:0 auto}
 .rhode{background:var(--ink);color:#fff;border-radius:18px 18px 0 0;padding:24px}
@@ -109,11 +109,19 @@ else {
         <div class="ikke-utskrift" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">
           <button class="knapp mork" type="button" onclick="window.print()">Skriv ut / lagre som PDF</button>
           <button class="knapp lys" type="button" id="del">Del lenke</button>
+          <button class="knapp lys" type="button" id="annonse">Kopier tekst til annonsen</button>
           ${b.har_eier || demo ? '' : `<a class="knapp lys" href="../app/?knytt=${token}#/registrer?som=eier">Er dette din båt? Knytt den til deg</a>`}
         </div>
       </div>
+      <p class="meta kun-utskrift" style="margin-top:14px">Sjekk at heftet er ekte og oppdatert: ${esc(location.href)}</p>
       <p class="meta" style="text-align:center;margin-top:16px">Laget med <a href="../">Båtlogg</a> · Enkel Orden AS</p>
     </div>`;
+    document.getElementById('annonse').onclick = async (ev) => {
+      const sist = j.length ? j[0] : null;
+      const tekst = [`Servicehistorikk i Båtlogg: ${j.length} ${j.length === 1 ? 'oppføring' : 'oppføringer'}${fraVerksted ? `, ${fraVerksted} ført av verksted` : ''}${v && v.verifisert && verifiserte ? ` (${v.brreg_navn}, verifisert i Brønnøysundregistrene)` : ''}.`,
+        sist ? `Siste: ${sist.tittel} (${dato(sist.dato)}).` : '', `Se hele serviceheftet: ${location.href}`].filter(Boolean).join('\n');
+      try { await navigator.clipboard.writeText(tekst); ev.target.textContent = 'Tekst kopiert'; } catch { prompt('Kopier teksten:', tekst); }
+    };
     document.getElementById('del').onclick = async (ev) => {
       try { if (navigator.share) await navigator.share({ title: 'Servicehefte – ' + b.navn, url: location.href }); else { await navigator.clipboard.writeText(location.href); ev.target.textContent = 'Lenke kopiert'; } } catch {}
     };
