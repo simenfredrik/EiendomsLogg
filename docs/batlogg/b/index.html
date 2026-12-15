@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../felles.css?v=2">
+<link rel="stylesheet" href="../felles.css?v=3">
 <style>
 .rapport{max-width:760px;margin:0 auto}
 .rhode{background:var(--ink);color:#fff;border-radius:18px 18px 0 0;padding:24px}
@@ -32,13 +32,42 @@ const sb = createClient('https://kvbnmdjrdgeqfaagmjgt.supabase.co', 'sb_publisha
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dato = (d) => d ? new Date(d + (String(d).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-const token = ((new URLSearchParams(location.search).get('t') || '').match(/[0-9a-f]{32}/) || [])[0];
+const qs = new URLSearchParams(location.search);
+const token = ((qs.get('t') || '').match(/[0-9a-f]{32}/) || [])[0];
+const demo = qs.has('demo');
+
+// Eksempeldata for salgssiden (?demo). Ingen ekte kunder.
+const DEMO = {
+  bat: { navn: 'Askeladden C61 Cabin', aar: 2016, motor: 'Suzuki DF150', reg_nr: 'ABC 123', skrognr: 'NO-ASK61123A616', neste_service_dato: '2027-04-10', neste_service_hva: 'Årsservice før sjøsetting', har_eier: true },
+  verksted: { navn: 'Fjordbyen Båtservice', telefon: '33 00 00 00', epost: 'post@eksempel.no', adresse: 'Havnegata 1, 3000 Eksempelby', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS', naering: 'Reparasjon og vedlikehold av skip og båter' },
+  jobber: [
+    { dato: '2026-10-14', tittel: 'Vinteropplag + vinterkonservering', beskrivelse: 'Motor konservert, drivstoff stabilisert, batteri tatt inn på vedlikeholdslading.', motortimer: 412, kilde: 'verksted', verksted_navn: 'Fjordbyen Båtservice', opprettet: '2026-10-14T13:20:00Z', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS' },
+    { dato: '2026-07-02', tittel: 'Ny propell (15 x 17)', beskrivelse: 'Gammel propell skadet etter grunnstøting. Kvittering ligger i båten.', motortimer: 371, kilde: 'eier', opprettet: '2026-07-03T18:02:00Z' },
+    { dato: '2026-04-08', tittel: 'Årsservice motor + Ny impeller', beskrivelse: 'Olje og filter, impeller, termostat, tennplugger. Anoder sjekket – OK.', motortimer: 322, kilde: 'verksted', verksted_navn: 'Fjordbyen Båtservice', opprettet: '2026-04-08T09:41:00Z', endret: '2026-04-08T10:05:00Z', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS',
+      versjoner: [{ dato: '2026-04-08', tittel: 'Årsservice motor', beskrivelse: 'Olje og filter, termostat, tennplugger.', motortimer: 322, gjeldende_fra: '2026-04-08T09:41:00Z', erstattet: '2026-04-08T10:05:00Z' }] },
+    { dato: '2025-10-20', tittel: 'Vinteropplag', motortimer: 301, kilde: 'verksted', verksted_navn: 'Fjordbyen Båtservice', opprettet: '2025-10-20T14:00:00Z', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS' },
+    { dato: '2025-04-11', tittel: 'Årsservice motor + Anoder + Bunnstoff', motortimer: 246, kilde: 'verksted', verksted_navn: 'Fjordbyen Båtservice', opprettet: '2025-04-11T11:30:00Z', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS' },
+    { dato: '2024-04-15', tittel: 'Årsservice motor', motortimer: 168, kilde: 'verksted', verksted_navn: 'Fjordbyen Båtservice', opprettet: '2024-04-15T10:12:00Z', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS' }
+  ]
+};
+const BAAT_NAERING = /båt|skip|marin|havn|fritidsbåt/i;
+
+// Forklaring som bare viser merkene som faktisk står i heftet.
+function forklaring(j) {
+  const linjer = [];
+  if (j.some((x) => x.kilde === 'verksted' && x.verifisert)) linjer.push('<li><span class="merke teal">✓ Utført av …</span> er ført av et verksted med org.nr bekreftet i Brønnøysundregistrene. Bare verkstedet kan føre og rette disse.</li>');
+  if (j.some((x) => x.kilde === 'verksted' && !x.verifisert)) linjer.push('<li><span class="merke oransje">ikke verifisert</span> betyr at verkstedet ikke har bekreftet org.nr.</li>');
+  if (j.some((x) => x.kilde === 'eier')) linjer.push('<li><span class="merke gra">Oppgitt av eier</span> er lagt inn av båteieren selv, ikke av et verksted.</li>');
+  if (j.some((x) => x.endret)) linjer.push('<li>«Rettet» betyr at verkstedet har endret oppføringen. Den opprinnelige teksten kan åpnes.</li>');
+  linjer.push('<li>«Ført inn» viser når oppføringen ble registrert. Verkstedsoppføringer kan ikke slettes etter 24 timer.</li>');
+  return linjer.join('');
+}
 
 function feil(t) { app.innerHTML = `<div class="kort smal tom"><h2>Fant ikke serviceheftet</h2><p>${esc(t)}</p><a class="knapp lys" href="../">Om Båtlogg</a></div>`; }
 
-if (!token) feil('Lenken er ufullstendig. Kopier hele lenken fra e-posten eller meldingen.');
+if (!token && !demo) feil('Lenken er ufullstendig. Kopier hele lenken fra e-posten eller meldingen.');
 else {
-  const { data, error } = await sb.rpc('bl_servicehefte', { p_token: token });
+  const { data, error } = demo ? { data: DEMO, error: null } : await sb.rpc('bl_servicehefte', { p_token: token });
   if (error) feil('Noe gikk galt. Prøv igjen om litt.');
   else if (!data) feil('Lenken er ugyldig eller er byttet ut. Be verkstedet om en ny.');
   else {
@@ -49,6 +78,7 @@ else {
     const avvik = motortimeAvvik(j);
     const aar = j.length ? new Date(j[j.length - 1].dato).getFullYear() : null;
     app.innerHTML = `
+    ${demo ? '<div class="melding ok ikke-utskrift" style="max-width:760px;margin:0 auto 14px"><strong>Eksempel:</strong> Slik ser et servicehefte ut for båteieren og en kjøper. Verkstedet og båten er oppdiktet. <a href="../#pilot">Bli pilotverksted →</a></div>' : ''}
     <div class="rapport">
       <div class="rhode">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
@@ -74,18 +104,12 @@ else {
           </div></div>`).join('') : '<p class="tom">Ingen oppføringer ennå.</p>'}</div>
         <div class="kort" style="margin-top:18px;background:var(--bg);font-size:14px">
           <h3 style="font-size:16px">Slik leser du serviceheftet</h3>
-          <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">
-            <li><span class="merke teal">✓ Utført av …</span> er ført av et verksted med org.nr bekreftet i Brønnøysundregistrene. Bare verkstedet kan føre og rette disse.</li>
-            <li><span class="merke oransje">ikke verifisert</span> betyr at verkstedet ikke har bekreftet org.nr.</li>
-            <li><span class="merke gra">Oppgitt av eier</span> er lagt inn av båteieren selv.</li>
-            <li>Rettinger lagres – den opprinnelige teksten kan alltid ses. Verkstedsoppføringer kan ikke slettes etter 24 timer.</li>
-            <li>«Ført inn» viser når oppføringen ble registrert. «Ført i etterkant» betyr mer enn 14 dager etter jobben.</li>
-          </ul></div>
-        ${v ? `<div class="kort" style="margin-top:16px;background:var(--bg)"><h3>${esc(v.navn)}</h3>${v.verifisert ? `<p class="meta" style="margin:4px 0 0;color:var(--teal)">✓ Verifisert: ${esc(v.brreg_navn)} · org.nr ${esc(orgnrVis(v.orgnr))}${v.naering ? ' · ' + esc(v.naering) : ''}</p>` : '<p class="meta" style="margin:4px 0 0">Ikke verifisert i Brønnøysundregistrene</p>'}<p style="margin:6px 0 0;font-size:15px">${[v.adresse && esc(v.adresse), v.telefon && `<a href="tel:${esc(v.telefon.replace(/\s/g, ''))}">${esc(v.telefon)}</a>`, v.epost && `<a href="mailto:${esc(v.epost)}">${esc(v.epost)}</a>`].filter(Boolean).join(' · ')}</p></div>` : ''}
+          <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">${forklaring(j)}</ul></div>
+        ${v ? `<div class="kort" style="margin-top:16px;background:var(--bg)"><h3>${esc(v.navn)}</h3>${v.verifisert ? `<p class="meta" style="margin:4px 0 0;color:var(--teal)">✓ ${BAAT_NAERING.test(v.naering || '') ? 'Verifisert båtverksted' : 'Verifisert bedrift'}: ${esc(v.brreg_navn)} · org.nr ${esc(orgnrVis(v.orgnr))}${v.naering ? ' · ' + esc(v.naering) : ''}</p>` : '<p class="meta" style="margin:4px 0 0">Ikke verifisert i Brønnøysundregistrene</p>'}<p style="margin:6px 0 0;font-size:15px">${[v.adresse && esc(v.adresse), v.telefon && `<a href="tel:${esc(v.telefon.replace(/\s/g, ''))}">${esc(v.telefon)}</a>`, v.epost && `<a href="mailto:${esc(v.epost)}">${esc(v.epost)}</a>`].filter(Boolean).join(' · ')}</p></div>` : ''}
         <div class="ikke-utskrift" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">
           <button class="knapp mork" type="button" onclick="window.print()">Skriv ut / lagre som PDF</button>
           <button class="knapp lys" type="button" id="del">Del lenke</button>
-          ${b.har_eier ? '' : `<a class="knapp lys" href="../app/?knytt=${token}#/registrer?som=eier">Er dette din båt? Knytt den til deg</a>`}
+          ${b.har_eier || demo ? '' : `<a class="knapp lys" href="../app/?knytt=${token}#/registrer?som=eier">Er dette din båt? Knytt den til deg</a>`}
         </div>
       </div>
       <p class="meta" style="text-align:center;margin-top:16px">Laget med <a href="../">Båtlogg</a> · Enkel Orden AS</p>
