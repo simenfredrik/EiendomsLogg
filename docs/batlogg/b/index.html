@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../felles.css?v=1">
+<link rel="stylesheet" href="../felles.css?v=2">
 <style>
 .rapport{max-width:760px;margin:0 auto}
 .rhode{background:var(--ink);color:#fff;border-radius:18px 18px 0 0;padding:24px}
@@ -27,6 +27,7 @@
 <main class="side" id="app" aria-live="polite"><p class="tom">Henter servicehefte …</p></main>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { tillitLinje, versjonerHtml, motortimeAvvik, orgnrVis } from '../tillit.js?v=1';
 const sb = createClient('https://kvbnmdjrdgeqfaagmjgt.supabase.co', 'sb_publishable_MNuDMBcXuYAa1PmpYKcMHg_s_timlb3', { auth: { persistSession: false } });
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,13 +45,15 @@ else {
     const b = data.bat, v = data.verksted, j = data.jobber || [];
     document.title = 'Servicehefte – ' + b.navn;
     const fraVerksted = j.filter((x) => x.kilde === 'verksted').length;
+    const verifiserte = j.filter((x) => x.kilde === 'verksted' && x.verifisert).length;
+    const avvik = motortimeAvvik(j);
     const aar = j.length ? new Date(j[j.length - 1].dato).getFullYear() : null;
     app.innerHTML = `
     <div class="rapport">
       <div class="rhode">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
           <span class="meta" style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Servicehefte</span>
-          ${v ? `<span class="meta">${esc(v.navn)}</span>` : ''}
+          ${v ? `<span class="meta">${esc(v.navn)}${v.verifisert ? ' ✓' : ''}</span>` : ''}
         </div>
         <h1 style="margin-top:8px;color:#fff">${esc(b.navn)}</h1>
         <p class="meta" style="margin:4px 0 0">${[b.aar && 'Årsmodell ' + b.aar, b.motor, b.reg_nr && 'Reg.nr. ' + b.reg_nr, b.skrognr && 'Skrognr. ' + b.skrognr].filter(Boolean).map(esc).join(' · ')}</p>
@@ -58,7 +61,7 @@ else {
       <div class="rkropp">
         <div class="tall">
           <div><b>${j.length}</b><span>oppføringer</span></div>
-          <div><b>${fraVerksted}</b><span>fra verksted</span></div>
+          <div><b>${verifiserte}${fraVerksted > verifiserte ? '<small style="font-size:14px"> / ' + fraVerksted + '</small>' : ''}</b><span>fra verifisert verksted</span></div>
           <div><b>${aar || '–'}</b><span>historikk siden</span></div>
         </div>
         ${b.neste_service_dato ? `<div class="melding ok" style="margin-top:14px"><strong>Neste service:</strong> ${esc(b.neste_service_hva || 'Service')} – ${dato(b.neste_service_dato)}</div>` : ''}
@@ -67,10 +70,18 @@ else {
           <div class="hendelse"><span class="prikk ${x.kilde === 'eier' ? 'eier' : ''}" aria-hidden="true"></span><div>
             <div style="display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:baseline"><strong>${esc(x.tittel)}</strong><span class="meta">${dato(x.dato)}${x.motortimer != null ? ' · ' + esc(x.motortimer) + ' t' : ''}</span></div>
             ${x.beskrivelse ? `<p style="margin:4px 0 0;white-space:pre-line;font-size:15px;color:var(--muted)">${esc(x.beskrivelse)}</p>` : ''}
-            <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${x.kilde === 'verksted' ? `<span class="merke teal">Utført av ${esc(x.verksted_navn || 'verksted')}</span>` : '<span class="merke gra">Oppgitt av eier</span>'}${x.endret ? `<span class="meta">Rettet ${dato(x.endret.slice(0, 10))}</span>` : ''}</div>
+            <div class="tillit-rad">${tillitLinje(x, avvik)}</div>${versjonerHtml(x)}
           </div></div>`).join('') : '<p class="tom">Ingen oppføringer ennå.</p>'}</div>
-        <p class="meta" style="margin-top:16px">«Utført av» er registrert av verkstedet selv og kan ikke endres av eieren. «Oppgitt av eier» er lagt inn av båteieren.</p>
-        ${v ? `<div class="kort" style="margin-top:16px;background:var(--bg)"><h3>${esc(v.navn)}</h3><p style="margin:6px 0 0;font-size:15px">${[v.adresse && esc(v.adresse), v.telefon && `<a href="tel:${esc(v.telefon.replace(/\s/g, ''))}">${esc(v.telefon)}</a>`, v.epost && `<a href="mailto:${esc(v.epost)}">${esc(v.epost)}</a>`].filter(Boolean).join(' · ')}</p></div>` : ''}
+        <div class="kort" style="margin-top:18px;background:var(--bg);font-size:14px">
+          <h3 style="font-size:16px">Slik leser du serviceheftet</h3>
+          <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">
+            <li><span class="merke teal">✓ Utført av …</span> er ført av et verksted med org.nr bekreftet i Brønnøysundregistrene. Bare verkstedet kan føre og rette disse.</li>
+            <li><span class="merke oransje">ikke verifisert</span> betyr at verkstedet ikke har bekreftet org.nr.</li>
+            <li><span class="merke gra">Oppgitt av eier</span> er lagt inn av båteieren selv.</li>
+            <li>Rettinger lagres – den opprinnelige teksten kan alltid ses. Verkstedsoppføringer kan ikke slettes etter 24 timer.</li>
+            <li>«Ført inn» viser når oppføringen ble registrert. «Ført i etterkant» betyr mer enn 14 dager etter jobben.</li>
+          </ul></div>
+        ${v ? `<div class="kort" style="margin-top:16px;background:var(--bg)"><h3>${esc(v.navn)}</h3>${v.verifisert ? `<p class="meta" style="margin:4px 0 0;color:var(--teal)">✓ Verifisert: ${esc(v.brreg_navn)} · org.nr ${esc(orgnrVis(v.orgnr))}${v.naering ? ' · ' + esc(v.naering) : ''}</p>` : '<p class="meta" style="margin:4px 0 0">Ikke verifisert i Brønnøysundregistrene</p>'}<p style="margin:6px 0 0;font-size:15px">${[v.adresse && esc(v.adresse), v.telefon && `<a href="tel:${esc(v.telefon.replace(/\s/g, ''))}">${esc(v.telefon)}</a>`, v.epost && `<a href="mailto:${esc(v.epost)}">${esc(v.epost)}</a>`].filter(Boolean).join(' · ')}</p></div>` : ''}
         <div class="ikke-utskrift" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">
           <button class="knapp mork" type="button" onclick="window.print()">Skriv ut / lagre som PDF</button>
           <button class="knapp lys" type="button" id="del">Del lenke</button>
