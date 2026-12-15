@@ -73,3 +73,10 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
 .valg input{width:auto;min-height:0;margin-top:3px}
 .valg small{display:block;font-weight:400;color:var(--subtle);font-size:13px}
 @media print{.topp,.ikke-utskrift{display:none!important}body{background:#fff}.kort{border:0;padding:0}}
+.hendelse .merke{white-space:normal}
+.versjoner{margin-top:8px;font-size:14px}
+.versjoner summary{cursor:pointer;color:var(--subtle);font-size:13px}
+.versjon{border-left:3px solid #E3DFD4;padding:4px 0 4px 10px;margin-top:8px}
+.verifisert{display:flex;gap:10px;align-items:flex-start;background:var(--teal-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.verifisert.nei{background:#FDEBDF}
+.tillit-rad{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
