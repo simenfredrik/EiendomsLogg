@@ -32,7 +32,7 @@ const SUPABASE_URL = 'https://kvbnmdjrdgeqfaagmjgt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MNuDMBcXuYAa1PmpYKcMHg_s_timlb3'; // offentlig nøkkel – tilgang styres av reglene i databasen
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, storageKey: 'batlogg-auth' } });
 
-const JOBBTYPER = ['Årsservice motor', 'Ny impeller', 'Anoder', 'Bunnstoff', 'Klargjøring / sjøsetting', 'Vinteropplag', 'Reparasjon', 'Elektrisk'];
+const JOBBTYPER = ['Årsservice motor', 'Ny impeller', 'Girolje / drev', 'Anoder', 'Bunnstoff', 'Polering', 'Klargjøring / sjøsetting', 'Vinteropplag', 'Reparasjon', 'Elektrisk'];
 const app = document.getElementById('app');
 const meny = document.getElementById('meny');
 const S = { bruker: null, verksted: null, rolle: null, gjenoppretter: false };
@@ -311,7 +311,7 @@ async function visBaater() {
   vis(`
   <div class="hode">
     <div><h1>${esc(S.verksted.navn)}</h1><p class="under">${baater.length} ${baater.length === 1 ? 'båt' : 'båter'} i registeret ${pilot}</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="knapp lys" href="#/importer">Importer fra Excel</a><a class="knapp primar" href="#/ny-bat">+ Ny båt</a></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="knapp lys" href="#/importer">Importer fra Excel</a>${baater.length ? '<button class="knapp lys" type="button" id="eksport">Eksporter til Excel</button>' : ''}<a class="knapp primar" href="#/ny-bat">+ Ny båt</a></div>
   </div>
   ${S.verksted.verifisert ? '' : `<div class="verifisert nei" style="margin-bottom:16px"><span>⚠️</span><span>Verkstedet er ikke verifisert ennå. Kundene ser oppføringene deres som «ikke verifisert». <a href="#/innstillinger">Legg inn org.nr</a></span></div>`}
   ${komIGang}
@@ -331,7 +331,7 @@ async function visBaater() {
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="knapp primar" href="#/ny-bat">Legg inn første båt</a><a class="knapp lys" href="#/importer">Har dere kundeliste i Excel? Importer den</a></div></div>`);
   };
   tegn();
-  const sok = document.getElementById('sok'); if (sok) sok.oninput = tegn;
+  const sok = document.getElementById('sok'); if (sok) sok.oninput = tegn; const ek = document.getElementById('eksport'); if (ek) ek.onclick = () => eksporter(ek);
   document.querySelectorAll('[data-filter]').forEach((k) => k.onclick = () => {
     filter = k.dataset.filter;
     document.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', x === k));
@@ -587,6 +587,27 @@ function endreJobb(j, ferdig) {
     try { await sjekk(await sb.from('bl_jobb').update({ tittel: verdi(f, 'tittel'), dato: verdi(f, 'dato') || j.dato, motortimer: t ? parseInt(t, 10) : null, beskrivelse: verdi(f, 'beskrivelse') }).eq('id', j.id)); ferdig(); }
     catch (e) { melding(m, feiltekst(e)); }
   };
+}
+
+// ---------- verksted: eksport til Excel ----------
+async function eksporter(knapp) {
+  const t = knapp.textContent; knapp.disabled = true; knapp.textContent = 'Lager fil …';
+  try {
+    const baater = await sjekk(await sb.from('bl_bat').select('id, navn, aar, motor, reg_nr, skrognr, eier_navn, eier_epost, eier_telefon, neste_service_dato, neste_service_hva, del_token').eq('verksted_id', S.verksted.id).order('navn'));
+    const navn = Object.fromEntries(baater.map((b) => [b.id, b.navn]));
+    const jobber = baater.length ? await sjekk(await sb.from('bl_jobb').select('bat_id, dato, tittel, motortimer, beskrivelse, kilde, verksted_id').in('bat_id', baater.map((b) => b.id)).order('dato', { ascending: false })) : [];
+    const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+    const bok = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(bok, XLSX.utils.aoa_to_sheet([
+      ['Båt', 'Årsmodell', 'Motor', 'Reg.nr', 'Skrognr', 'Eier', 'E-post', 'Mobil', 'Neste service', 'Hva', 'Servicehefte'],
+      ...baater.map((b) => [b.navn, b.aar || '', b.motor || '', b.reg_nr || '', b.skrognr || '', b.eier_navn || '', b.eier_epost || '', b.eier_telefon || '', b.neste_service_dato || '', b.neste_service_hva || '', b.del_token ? lenkeTil(b.del_token) : ''])]), 'Båter');
+    XLSX.utils.book_append_sheet(bok, XLSX.utils.aoa_to_sheet([
+      ['Båt', 'Dato', 'Hva er gjort', 'Motortimer', 'Detaljer', 'Ført av'],
+      ...jobber.map((j) => [navn[j.bat_id] || '', j.dato, j.tittel, j.motortimer ?? '', j.beskrivelse || '', j.kilde === 'eier' ? 'Båteier' : (j.verksted_id === S.verksted.id ? S.verksted.navn : 'Annet verksted')])]), 'Jobber');
+    XLSX.writeFile(bok, `Båtlogg ${S.verksted.navn} ${idag()}.xlsx`.replace(/[\\/:*?"<>|]/g, ''));
+    knapp.textContent = 'Lastet ned';
+  } catch (e) { alert('Klarte ikke å lage filen: ' + feiltekst(e)); knapp.textContent = t; }
+  knapp.disabled = false;
 }
 
 // ---------- verksted: neste service / påminnelser ----------
