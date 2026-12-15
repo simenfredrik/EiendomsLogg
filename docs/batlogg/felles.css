@@ -12,6 +12,7 @@ input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px so
 textarea{min-height:90px;resize:vertical}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.etikett{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
 .felt{margin-bottom:14px}
 .hjelp{font-size:13px;color:var(--subtle);margin-top:4px}
 .rad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 14px}
@@ -73,6 +74,7 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
 .valg input{width:auto;min-height:0;margin-top:3px}
 .valg small{display:block;font-weight:400;color:var(--subtle);font-size:13px}
 @media print{.topp,.ikke-utskrift{display:none!important}body{background:#fff}.kort{border:0;padding:0}}
+.kun-utskrift{display:none}@media print{.kun-utskrift{display:block}}
 .hendelse .merke{white-space:normal}
 .versjoner{margin-top:8px;font-size:14px}
 .versjoner summary{cursor:pointer;color:var(--subtle);font-size:13px}
