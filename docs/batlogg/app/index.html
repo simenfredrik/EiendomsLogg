@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../felles.css?v=1">
+<link rel="stylesheet" href="../felles.css?v=2">
 </head>
 <body>
 <header class="topp">
@@ -26,6 +26,7 @@
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { tillitLinje, versjonerHtml, motortimeAvvik, hoyesteTimerFor, orgnrVis } from '../tillit.js?v=1';
 
 const SUPABASE_URL = 'https://kvbnmdjrdgeqfaagmjgt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_MNuDMBcXuYAa1PmpYKcMHg_s_timlb3'; // offentlig nøkkel – tilgang styres av reglene i databasen
@@ -50,12 +51,23 @@ function feiltekst(e) {
   if (/Password should be at least/i.test(m)) return 'Passordet må ha minst 6 tegn.';
   if (/row-level security|permission denied/i.test(m)) return 'Du har ikke tilgang til å gjøre dette.';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Får ikke kontakt med serveren. Sjekk nettet og prøv igjen.';
+  if (/bl_bat_slett|violates row-level security.*bl_bat/i.test(m)) return 'Båten har servicehistorikk og kan ikke slettes.';
   return m;
 }
 function vis(html) { app.innerHTML = html; window.scrollTo(0, 0); }
 function melding(el, tekst, type = 'feil') { if (!el) return; el.className = 'melding ' + type; el.textContent = tekst; el.hidden = !tekst; }
 async function sjekk(res) { if (res.error) throw res.error; return res.data; }
 function lagreKnapp(form, tekst) { const k = form.querySelector('[type=submit]'); if (k) { k.disabled = !!tekst; if (tekst) { k.dataset.t = k.textContent; k.textContent = tekst; } else if (k.dataset.t) k.textContent = k.dataset.t; } }
+// Oppslag i Brønnøysund går asynkront i databasen: spør igjen til svaret er der.
+async function brreg(rpc, params) {
+  for (let i = 0; i < 20; i++) {
+    const d = await sjekk(await sb.rpc(rpc, params));
+    if (d && d.status === 'venter') { await new Promise((ok) => setTimeout(ok, 700)); continue; }
+    if (d && d.status === 'feil') throw new Error(d.melding);
+    return d;
+  }
+  throw new Error('Brønnøysundregistrene svarer ikke akkurat nå. Prøv igjen om litt.');
+}
 function mailto(til, emne, tekst) { return 'mailto:' + encodeURIComponent(til || '') + '?subject=' + encodeURIComponent(emne) + '&body=' + encodeURIComponent(tekst); }
 
 // ---------- innlogging og roller ----------
@@ -216,6 +228,9 @@ function visOpprettVerksted() {
       <p class="under">Dette vises for kundene i servicehefte til båten.</p>
       <form id="f" style="margin-top:18px" novalidate>
         <p id="m" class="melding" hidden></p>
+        <div class="felt"><label for="vo">Organisasjonsnummer</label>
+          <div class="lenkeboks"><input id="vo" name="orgnr" inputmode="numeric" maxlength="11" placeholder="9 siffer" autocomplete="off"><button class="knapp lys liten" type="button" id="hent">Hent</button></div>
+          <div class="hjelp" id="vo-info">Vi sjekker org.nr i Brønnøysundregistrene. Da får oppføringene deres merket «✓ verifisert verksted» hos kundene.</div></div>
         <div class="felt"><label for="vn">Verkstedets navn</label><input id="vn" name="navn" required maxlength="200" autocomplete="organization"></div>
         <div class="felt"><label for="vt">Telefon</label><input id="vt" name="telefon" type="tel" maxlength="40" autocomplete="tel"></div>
         <div class="felt"><label for="ve">E-post til kunder</label><input id="ve" name="epost" type="email" maxlength="200" value="${esc(S.bruker.email)}"></div>
@@ -226,12 +241,33 @@ function visOpprettVerksted() {
     </div>
   </div>`);
   const f = document.getElementById('f'), m = document.getElementById('m');
+  const info = document.getElementById('vo-info');
+  let funnet = null;
+  const hent = async () => {
+    const nr = (verdi(f, 'orgnr') || '').replace(/\s/g, '');
+    if (!nr) return null;
+    info.textContent = 'Slår opp i Brønnøysundregistrene …'; info.style.color = '';
+    try {
+      funnet = await brreg('bl_brreg_oppslag', { p_orgnr: nr });
+      if (funnet.i_bruk) { info.textContent = 'Dette org.nr er allerede registrert i Båtlogg. Be administratoren der legge deg til som ansatt.'; info.style.color = 'var(--danger)'; return null; }
+      info.innerHTML = `✓ <strong>${esc(funnet.navn)}</strong>${funnet.naering ? ' · ' + esc(funnet.naering) : ''}`; info.style.color = 'var(--teal)';
+      if (!verdi(f, 'navn')) f.elements.navn.value = funnet.navn || '';
+      if (!verdi(f, 'adresse') && funnet.adresse) f.elements.adresse.value = funnet.adresse;
+      return funnet;
+    } catch (e) { funnet = null; info.textContent = feiltekst(e); info.style.color = 'var(--danger)'; return null; }
+  };
+  document.getElementById('hent').onclick = hent;
+  f.elements.orgnr.addEventListener('input', () => { funnet = null; if (f.elements.orgnr.value.replace(/\s/g, '').length === 9) hent(); });
   f.onsubmit = async (ev) => {
-    ev.preventDefault();
+    ev.preventDefault(); melding(m, '');
+    const nr = (verdi(f, 'orgnr') || '').replace(/\s/g, '');
+    if (nr && !(funnet && funnet.orgnr === nr) && !(await hent())) return melding(m, 'Org.nr kunne ikke bekreftes. Rett det, eller la feltet stå tomt og verifiser senere.');
+    if (!nr && !confirm('Uten org.nr merkes oppføringene «ikke verifisert» hos kundene. Fortsette likevel? Du kan legge det inn senere.')) return;
     if (!verdi(f, 'navn')) return melding(m, 'Skriv inn navnet på verkstedet.');
     lagreKnapp(f, 'Lagrer …');
     try {
-      await sjekk(await sb.rpc('bl_opprett_verksted', { p_navn: verdi(f, 'navn'), p_telefon: verdi(f, 'telefon'), p_epost: verdi(f, 'epost'), p_adresse: verdi(f, 'adresse') }));
+      const vid = await sjekk(await sb.rpc('bl_opprett_verksted', { p_navn: verdi(f, 'navn'), p_telefon: verdi(f, 'telefon'), p_epost: verdi(f, 'epost'), p_adresse: verdi(f, 'adresse') }));
+      if (nr) { try { await brreg('bl_verifiser_verksted', { p_verksted: vid, p_orgnr: nr }); } catch (e) { console.warn(e); } }
       await lastBruker(); location.hash = '#/baater'; rute();
     } catch (e) { melding(m, feiltekst(e)); lagreKnapp(f); }
   };
@@ -247,6 +283,7 @@ async function visBaater() {
     <div><h1>${esc(S.verksted.navn)}</h1><p class="under">${baater.length} ${baater.length === 1 ? 'båt' : 'båter'} i registeret ${pilot}</p></div>
     <a class="knapp primar" href="#/ny-bat">+ Ny båt</a>
   </div>
+  ${S.verksted.verifisert ? '' : `<div class="verifisert nei" style="margin-bottom:16px"><span>⚠️</span><span>Verkstedet er ikke verifisert ennå. Kundene ser oppføringene deres som «ikke verifisert». <a href="#/innstillinger">Legg inn org.nr</a></span></div>`}
   ${baater.length ? `<div class="felt"><label for="sok" class="skjult">Søk</label><input id="sok" type="search" placeholder="Søk på båt, eier eller reg.nr."></div>` : ''}
   <div class="liste" id="liste"></div>`);
   const liste = document.getElementById('liste');
@@ -318,9 +355,10 @@ function visNyBat() {
 async function visBat(id) {
   tegnMeny('baater');
   const b = await sjekk(await sb.from('bl_bat').select('*').eq('id', id).single());
-  const jobber = await sjekk(await sb.from('bl_jobb').select('*').eq('bat_id', id).order('dato', { ascending: false }).order('opprettet', { ascending: false }));
+  const jobber = (await sjekk(await sb.rpc('bl_jobber', { p_bat: id }))) || [];
   const token = await sjekk(await sb.rpc('bl_hent_lenke', { p_bat: id }));
   const lenke = lenkeTil(token);
+  const kanSletteBat = !b.eier_user_id && !jobber.some((j) => j.kilde === 'verksted' && !innen24t(j));
   const valgte = new Set();
   vis(`
   <div class="hode">
@@ -337,8 +375,8 @@ async function visBat(id) {
         <div class="chips" id="chips">${JOBBTYPER.map((t) => `<button type="button" class="chip" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <div class="felt"><label for="jt">Hva er gjort</label><input id="jt" name="tittel" maxlength="200" required></div>
         <div class="rad">
-          <div class="felt"><label for="jd">Dato</label><input id="jd" name="dato" type="date" value="${idag()}" required></div>
-          <div class="felt"><label for="jh">Motortimer</label><input id="jh" name="motortimer" type="number" min="0" max="100000" inputmode="numeric"></div>
+          <div class="felt"><label for="jd">Dato</label><input id="jd" name="dato" type="date" value="${idag()}" max="${idag()}" required></div>
+          <div class="felt"><label for="jh">Motortimer</label><input id="jh" name="motortimer" type="number" min="0" max="100000" inputmode="numeric"><div class="hjelp" id="jhv" hidden></div></div>
         </div>
         <div class="felt"><label for="jb">Detaljer (valgfritt)</label><textarea id="jb" name="beskrivelse" maxlength="2000" placeholder="Deler, funn, anbefalinger …"></textarea></div>
         <button class="knapp primar" type="submit">Lagre jobb</button>
@@ -377,14 +415,15 @@ async function visBat(id) {
           <div><b>Reg.nr.</b>${esc(b.reg_nr || '–')}</div>
           <div><b>Skrognr.</b>${esc(b.skrognr || '–')}</div>
         </div>
-        ${b.eier_user_id ? '' : '<button class="knapp fare liten" id="slett" type="button" style="margin-top:14px">Slett båt</button>'}
+        ${kanSletteBat ? '<button class="knapp fare liten" id="slett" type="button" style="margin-top:14px">Slett båt</button>' : ''}
       </div>
     </div>
   </div>`);
 
   // historikk
   const hist = document.getElementById('historikk');
-  hist.innerHTML = jobber.length ? jobber.map((j) => hendelse(j, j.kilde === 'verksted' && j.verksted_id === S.verksted.id)).join('') : '<p class="tom">Ingen jobber registrert ennå.</p>';
+  const avvik = motortimeAvvik(jobber);
+  hist.innerHTML = jobber.length ? jobber.map((j) => hendelse(j, j.kilde === 'verksted' && j.verksted_id === S.verksted.id, avvik)).join('') : '<p class="tom">Ingen jobber registrert ennå.</p>';
   hist.querySelectorAll('[data-endre]').forEach((k) => k.onclick = () => endreJobb(jobber.find((j) => j.id === k.dataset.endre), () => visBat(id)));
   hist.querySelectorAll('[data-slett]').forEach((k) => k.onclick = async () => {
     if (!confirm('Slette denne jobben? Det kan ikke angres.')) return;
@@ -397,6 +436,7 @@ async function visBat(id) {
     const t = c.dataset.t; if (valgte.has(t)) valgte.delete(t); else valgte.add(t);
     c.setAttribute('aria-pressed', valgte.has(t)); tittel.value = [...valgte].join(' + ');
   });
+  timerVarsel(jobber, jf.elements.dato, jf.elements.motortimer, document.getElementById('jhv'));
   jf.onsubmit = async (ev) => {
     ev.preventDefault(); melding(jm, '');
     if (!verdi(jf, 'tittel')) return melding(jm, 'Skriv hva som er gjort, eller trykk på en jobb over.');
@@ -440,10 +480,10 @@ async function visBat(id) {
   };
 }
 
-function hendelse(j, kanEndre) {
-  const kilde = j.kilde === 'verksted'
-    ? `<span class="merke teal">Utført av ${esc(j.verksted_navn || 'verksted')}</span>`
-    : '<span class="merke gra">Oppgitt av eier</span>';
+const innen24t = (j) => j.opprettet && (Date.now() - Date.parse(j.opprettet)) < 24 * 3600 * 1000;
+
+function hendelse(j, kanEndre, avvik) {
+  const kanSlette = kanEndre && (j.kilde === 'eier' || innen24t(j));
   return `<div class="hendelse">
     <span class="prikk ${j.kilde === 'eier' ? 'eier' : ''}" aria-hidden="true"></span>
     <div>
@@ -451,16 +491,29 @@ function hendelse(j, kanEndre) {
         <strong>${esc(j.tittel)}</strong><span class="meta">${dato(j.dato)}${j.motortimer != null ? ' · ' + esc(j.motortimer) + ' t' : ''}</span>
       </div>
       ${j.beskrivelse ? `<p style="margin:4px 0 0;white-space:pre-line;font-size:15px;color:var(--muted)">${esc(j.beskrivelse)}</p>` : ''}
-      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center">${kilde}${j.endret ? `<span class="meta">Rettet ${dato(j.endret.slice(0, 10))}</span>` : ''}
-        ${kanEndre ? `<button class="lenkeknapp" style="font-size:14px" data-endre="${j.id}">Rett</button><button class="lenkeknapp" style="font-size:14px;color:var(--danger)" data-slett="${j.id}">Slett</button>` : ''}</div>
+      <div class="tillit-rad">${tillitLinje(j, avvik)}
+        ${kanEndre ? `<button class="lenkeknapp" style="font-size:14px" data-endre="${j.id}">Rett</button>` : ''}${kanSlette ? `<button class="lenkeknapp" style="font-size:14px;color:var(--danger)" data-slett="${j.id}">Slett</button>` : ''}</div>
+      ${versjonerHtml(j)}
     </div></div>`;
 }
 
+// Advarsel hvis motortimene er lavere enn tidligere registrert.
+function timerVarsel(jobber, datoFelt, timerFelt, el) {
+  const sjekkTimer = () => {
+    const t = parseInt(timerFelt.value, 10), d = datoFelt.value || idag();
+    const maks = hoyesteTimerFor(jobber, d);
+    const feil = !isNaN(t) && maks >= 0 && t < maks;
+    el.hidden = !feil;
+    if (feil) { el.textContent = `Lavere enn tidligere registrert (${maks} t). Sjekk tallet – avviket vises i serviceheftet.`; el.style.color = 'var(--danger)'; }
+  };
+  timerFelt.addEventListener('input', sjekkTimer); datoFelt.addEventListener('change', sjekkTimer);
+}
+
 function endreJobb(j, ferdig) {
-  vis(`<div class="hode"><div><h1>Rett oppføring</h1><p class="under">Endringen vises med dato i historikken.</p></div></div>
+  vis(`<div class="hode"><div><h1>Rett oppføring</h1><p class="under">Den opprinnelige teksten lagres og kan ses av alle som ser serviceheftet.</p></div></div>
     <form class="kort" id="f" novalidate style="max-width:640px"><p id="m" class="melding" hidden></p>
       <div class="felt"><label for="t">Hva er gjort</label><input id="t" name="tittel" maxlength="200" value="${esc(j.tittel)}" required></div>
-      <div class="rad"><div class="felt"><label for="d">Dato</label><input id="d" name="dato" type="date" value="${esc(j.dato)}"></div>
+      <div class="rad"><div class="felt"><label for="d">Dato</label><input id="d" name="dato" type="date" value="${esc(j.dato)}" max="${idag()}"></div>
       <div class="felt"><label for="h">Motortimer</label><input id="h" name="motortimer" type="number" min="0" max="100000" value="${esc(j.motortimer)}"></div></div>
       <div class="felt"><label for="b">Detaljer</label><textarea id="b" name="beskrivelse" maxlength="2000">${esc(j.beskrivelse)}</textarea></div>
       <div style="display:flex;gap:8px"><button class="knapp primar" type="submit">Lagre</button><button class="knapp lys" type="button" id="avbryt">Avbryt</button></div></form>`);
@@ -509,10 +562,19 @@ async function visInnstillinger() {
     <div class="felt"><label for="ve">E-post</label><input id="ve" name="epost" type="email" maxlength="200" value="${esc(v.epost)}" ${admin ? '' : 'disabled'}></div></div>
     <div class="felt"><label for="va">Adresse</label><input id="va" name="adresse" maxlength="300" value="${esc(v.adresse)}" ${admin ? '' : 'disabled'}></div>
     ${admin ? '<button class="knapp primar" type="submit">Lagre</button>' : '<p class="hjelp">Bare administrator kan endre opplysningene.</p>'}</form>
-  <div class="kort"><h3>Ansatte</h3><p class="hjelp" style="margin:4px 0 12px">Alle her kan registrere jobber.</p>
+  <div>${verifiseringKort(v, admin)}<div class="kort"><h3>Ansatte</h3><p class="hjelp" style="margin:4px 0 12px">Alle her kan registrere jobber.</p>
     <div class="liste" id="ans">${ansatte.map((a) => `<div class="listepost" style="padding:10px 12px"><span style="min-width:0;overflow-wrap:anywhere">${esc(a.epost)}<br><span class="meta">${a.rolle === 'admin' ? 'Administrator' : 'Ansatt'}</span></span>${admin && a.user_id !== S.bruker.id ? `<button class="lenkeknapp" style="color:var(--danger)" data-fjern="${a.user_id}">Fjern</button>` : ''}</div>`).join('')}</div>
     ${admin ? `<form id="af" novalidate style="margin-top:14px"><p id="am" class="melding" hidden></p><div class="felt"><label for="ae">Legg til ansatt (e-post)</label><input id="ae" name="epost" type="email"><div class="hjelp">Personen må først opprette konto som «Verksted» og kan hoppe over steg 2.</div></div><button class="knapp mork liten" type="submit">Legg til</button></form>` : ''}
-  </div></div>`);
+  </div></div></div>`);
+  const vf = document.getElementById('vf');
+  if (vf) vf.onsubmit = async (ev) => {
+    ev.preventDefault(); const vm = document.getElementById('vm');
+    const nr = (verdi(vf, 'orgnr') || '').replace(/\s/g, '');
+    if (!nr) return melding(vm, 'Skriv inn organisasjonsnummeret.');
+    lagreKnapp(vf, 'Sjekker …');
+    try { await brreg('bl_verifiser_verksted', { p_verksted: v.id, p_orgnr: nr }); await lastBruker(); visInnstillinger(); }
+    catch (e) { melding(vm, feiltekst(e)); lagreKnapp(vf); }
+  };
   const f = document.getElementById('f'), m = document.getElementById('m');
   if (admin) f.onsubmit = async (ev) => {
     ev.preventDefault();
@@ -531,6 +593,15 @@ async function visInnstillinger() {
     if (!confirm('Fjerne tilgangen for denne personen?')) return;
     try { await sjekk(await sb.rpc('bl_fjern_ansatt', { p_verksted: v.id, p_user: k.dataset.fjern })); visInnstillinger(); } catch (e) { alert(feiltekst(e)); }
   });
+}
+
+function verifiseringKort(v, admin) {
+  if (v.verifisert) return `<div class="kort"><h3>Verifisering</h3><div class="verifisert" style="margin-top:10px"><span>✓</span><span><strong>${esc(v.brreg_navn)}</strong><br>Org.nr ${esc(orgnrVis(v.orgnr))}${v.naering ? ' · ' + esc(v.naering) : ''}<br><span class="meta">Bekreftet i Brønnøysundregistrene ${dato(String(v.verifisert_tid).slice(0, 10))}</span></span></div>
+    <p class="hjelp" style="margin:10px 0 0">Kundene ser «✓» på alle oppføringer fra dere, med firmanavn og org.nr.</p></div>`;
+  return `<form class="kort" id="vf" novalidate><h3>Verifisering</h3>
+    <div class="verifisert nei" style="margin:10px 0 14px"><span>⚠️</span><span>Ikke verifisert. Kundene ser oppføringene som «ikke verifisert».</span></div>
+    ${admin ? `<p id="vm" class="melding" hidden></p><div class="felt"><label for="vo">Organisasjonsnummer</label><input id="vo" name="orgnr" inputmode="numeric" maxlength="11" placeholder="9 siffer"><div class="hjelp">Sjekkes mot Brønnøysundregistrene. Kan ikke byttes etterpå.</div></div><button class="knapp primar liten" type="submit">Verifiser</button>` : '<p class="hjelp">Administratoren kan verifisere verkstedet.</p>'}
+  </form>`;
 }
 
 // ---------- båteier ----------
@@ -565,7 +636,7 @@ async function visMine(feil) {
 async function visEierBat(id) {
   tegnMeny('mine');
   const b = await sjekk(await sb.from('bl_bat').select('id, navn, aar, motor, reg_nr, skrognr, neste_service_dato, neste_service_hva, eier_user_id').eq('id', id).single());
-  const jobber = await sjekk(await sb.from('bl_jobb').select('*').eq('bat_id', id).order('dato', { ascending: false }).order('opprettet', { ascending: false }));
+  const jobber = (await sjekk(await sb.rpc('bl_jobber', { p_bat: id }))) || [];
   const token = await sjekk(await sb.rpc('bl_hent_lenke', { p_bat: id }));
   const lenke = lenkeTil(token);
   const erEier = b.eier_user_id === S.bruker.id;
@@ -578,20 +649,22 @@ async function visEierBat(id) {
     ${erEier ? `<form class="kort" id="ef" novalidate><h3>Legg inn selv</h3><p class="hjelp" style="margin:4px 0 12px">Arbeid du har gjort selv, eller gamle kvitteringer. Merkes «Oppgitt av eier».</p>
       <p id="em" class="melding" hidden></p>
       <div class="felt"><label for="et">Hva er gjort</label><input id="et" name="tittel" maxlength="200" required></div>
-      <div class="rad"><div class="felt"><label for="ed">Dato</label><input id="ed" name="dato" type="date" value="${idag()}"></div>
-      <div class="felt"><label for="eh">Motortimer</label><input id="eh" name="motortimer" type="number" min="0" max="100000"></div></div>
+      <div class="rad"><div class="felt"><label for="ed">Dato</label><input id="ed" name="dato" type="date" value="${idag()}" max="${idag()}"></div>
+      <div class="felt"><label for="eh">Motortimer</label><input id="eh" name="motortimer" type="number" min="0" max="100000"><div class="hjelp" id="ehv" hidden></div></div></div>
       <div class="felt"><label for="eb">Detaljer</label><textarea id="eb" name="beskrivelse" maxlength="2000"></textarea></div>
       <button class="knapp primar liten" type="submit">Lagre</button></form>` : ''}
     <div class="kort"><h3>Båten</h3><div class="info-grid" style="margin-top:10px"><div><b>Reg.nr.</b>${esc(b.reg_nr || '–')}</div><div><b>Skrognr.</b>${esc(b.skrognr || '–')}</div></div></div>
   </div></div>`);
   const hist = document.getElementById('hist');
-  hist.innerHTML = jobber.length ? jobber.map((j) => hendelse(j, erEier && j.kilde === 'eier')).join('') : '<p class="tom">Ingen oppføringer ennå.</p>';
+  const avvik = motortimeAvvik(jobber);
+  hist.innerHTML = jobber.length ? jobber.map((j) => hendelse(j, erEier && j.kilde === 'eier', avvik)).join('') : '<p class="tom">Ingen oppføringer ennå.</p>';
   hist.querySelectorAll('[data-endre]').forEach((k) => k.onclick = () => endreJobb(jobber.find((j) => j.id === k.dataset.endre), () => visEierBat(id)));
   hist.querySelectorAll('[data-slett]').forEach((k) => k.onclick = async () => {
     if (!confirm('Slette denne oppføringen?')) return;
     try { await sjekk(await sb.from('bl_jobb').delete().eq('id', k.dataset.slett)); visEierBat(id); } catch (e) { alert(feiltekst(e)); }
   });
   const ef = document.getElementById('ef');
+  if (ef) timerVarsel(jobber, ef.elements.dato, ef.elements.motortimer, document.getElementById('ehv'));
   if (ef) ef.onsubmit = async (ev) => {
     ev.preventDefault(); const em = document.getElementById('em');
     if (!verdi(ef, 'tittel')) return melding(em, 'Skriv hva som er gjort.');
