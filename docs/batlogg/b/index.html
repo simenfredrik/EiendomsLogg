@@ -95,6 +95,9 @@ else {
           <div><b>${aar || '–'}</b><span>historikk siden</span></div>
         </div>
         ${b.neste_service_dato ? `<div class="melding ok" style="margin-top:14px"><strong>Neste service:</strong> ${esc(b.neste_service_hva || 'Service')} – ${dato(b.neste_service_dato)}</div>` : ''}
+        ${v && (v.epost || v.telefon) && !demo ? `<div class="ikke-utskrift" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+          ${v.epost ? `<a class="knapp primar" style="white-space:normal;max-width:100%;text-align:center" href="mailto:${esc(v.epost)}?subject=${encodeURIComponent('Service på ' + b.navn)}&body=${encodeURIComponent('Hei,\n\nJeg vil gjerne bestille service på ' + b.navn + (b.reg_nr ? ' (' + b.reg_nr + ')' : '') + '.\n\nServicehefte: ' + location.href + '\n\nHilsen\n')}">Bestill service hos ${esc(v.navn)}</a>` : ''}
+          ${v.telefon ? `<a class="knapp lys" href="tel:${esc(v.telefon.replace(/\s/g, ''))}">Ring ${esc(v.telefon)}</a>` : ''}</div>` : ''}
         <h2 style="margin:18px 0 6px">Historikk</h2>
         <div class="tidslinje">${j.length ? j.map((x) => `
           <div class="hendelse"><span class="prikk ${x.kilde === 'eier' ? 'eier' : ''}" aria-hidden="true"></span><div>
