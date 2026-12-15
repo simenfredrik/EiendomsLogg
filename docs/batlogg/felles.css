@@ -1,0 +1,75 @@
+*{box-sizing:border-box}
+:root{--ink:#0B1F2E;--muted:#4A5B67;--subtle:#6B7A84;--line:#E3E1DA;--bg:#F7F5F0;--teal:#0E6B70;--teal-soft:#E8F2F2;--orange:#E46F2C;--danger:#A3361A}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}a:hover{color:var(--ink)}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(26px,4vw,34px);font-weight:800}
+h2{font-size:22px;font-weight:800}
+h3{font-size:17px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #C9C5BA;border-radius:10px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.felt{margin-bottom:14px}
+.hjelp{font-size:13px;color:var(--subtle);margin-top:4px}
+.rad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 14px}
+.knapp{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid transparent;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.knapp.primar{background:var(--orange);color:#1A1206}
+.knapp.mork{background:var(--ink);color:#fff}
+.knapp.lys{background:#fff;color:var(--ink);border-color:#C9C5BA}
+.knapp.liten{min-height:38px;padding:6px 12px;font-size:14px;font-weight:600}
+.knapp.fare{background:#fff;color:var(--danger);border-color:#E7C3B6}
+.knapp[disabled]{opacity:.6;cursor:default}
+.lenkeknapp{background:none;border:0;padding:0;color:var(--teal);font-weight:600;cursor:pointer;text-decoration:underline}
+.kort{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.kort+.kort{margin-top:16px}
+.topp{background:#fff;border-bottom:1px solid var(--line)}
+.topp-inn{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Inter Tight",sans-serif;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
+.logo-ikon{width:32px;height:32px;border-radius:9px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.meny{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.meny a,.meny button{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;background:none;border:0;cursor:pointer}
+.meny a.aktiv{background:var(--teal-soft);color:var(--teal)}
+.side{max-width:1100px;margin:0 auto;padding:24px 20px 64px}
+.smal{max-width:460px;margin:0 auto}
+.hode{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.under{color:var(--muted);margin:6px 0 0}
+.merke{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.merke.teal{background:var(--teal-soft);color:var(--teal)}
+.merke.gra{background:#EFECE4;color:#5C5447}
+.merke.oransje{background:#FDEBDF;color:#9A4413}
+.merke.rod{background:#FBE4DE;color:var(--danger)}
+.liste{display:grid;gap:10px}
+.listepost{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit}
+.listepost:hover{border-color:#BFDADA}
+.tidslinje{display:grid;gap:0}
+.hendelse{display:grid;grid-template-columns:14px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #EEECE6}
+.hendelse:last-child{border-bottom:0}
+.prikk{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--teal)}
+.prikk.eier{background:#A9B3B9}
+.meta{font-size:13px;color:var(--subtle)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid #C9C5BA;background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.melding{padding:12px 14px;border-radius:10px;font-size:15px;margin-bottom:14px}
+.melding.feil{background:#FBE4DE;color:#7A2812}
+.melding.ok{background:var(--teal-soft);color:#0A4F53}
+.tom{text-align:center;color:var(--subtle);padding:28px 10px}
+.to-kol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;align-items:start}
+@media (max-width:860px){.to-kol{grid-template-columns:1fr}}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.info-grid div{font-size:14px}
+.info-grid b{display:block;font-size:12px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:.04em}
+.lenkeboks{display:flex;gap:8px}
+.lenkeboks input{font-size:13px}
+.skjult{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fane{display:flex;gap:4px;background:#EFECE4;padding:4px;border-radius:12px;margin-bottom:18px}
+.fane button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font-weight:700;cursor:pointer;color:var(--muted)}
+.fane button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(11,31,46,.1)}
+.valg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.valg label{display:flex;gap:10px;align-items:flex-start;border:1px solid #C9C5BA;border-radius:12px;padding:12px;cursor:pointer;font-weight:600;margin:0}
+.valg input{width:auto;min-height:0;margin-top:3px}
+.valg small{display:block;font-weight:400;color:var(--subtle);font-size:13px}
+@media print{.topp,.ikke-utskrift{display:none!important}body{background:#fff}.kort{border:0;padding:0}}
