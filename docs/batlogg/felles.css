@@ -80,3 +80,34 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
 .verifisert{display:flex;gap:10px;align-items:flex-start;background:var(--teal-soft);border-radius:12px;padding:12px 14px;font-size:15px}
 .verifisert.nei{background:#FDEBDF}
 .tillit-rad{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tall-rad{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tall-flis{font:inherit;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:inherit}
+.tall-flis b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;line-height:1.1}
+.tall-flis span{font-size:13px;color:var(--muted)}
+.tall-flis[aria-pressed="true"]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft)}
+.tall-flis.rod b{color:var(--danger)}
+.tall-flis.oransje b{color:#B4511A}
+.import-felt{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px}
+.import-felt label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.import-felt select{font:inherit;font-weight:400;padding:9px 10px;border:1px solid #C9C5BA;border-radius:9px;background:#fff;min-width:0}
+.import-tabell{border-collapse:collapse;font-size:14px;min-width:620px;width:100%}
+.import-tabell th,.import-tabell td{text-align:left;padding:7px 8px;border-bottom:1px solid #EEECE6}
+.import-tabell th{color:var(--subtle);font-weight:600}
+.qr-ark{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.qr-merke{display:flex;gap:14px;align-items:center;background:#fff;border:1px dashed #A9B3B9;border-radius:10px;padding:12px;break-inside:avoid}
+.qr-kode{flex:none;width:120px;height:120px}
+.qr-kode svg{width:100%;height:100%;display:block}
+.qr-tekst{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.qr-tekst strong{font-size:16px;line-height:1.2}
+.qr-over{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.qr-skann{margin-top:6px;font-weight:600}
+.qr-verksted{margin-top:6px;color:var(--muted);font-size:12px}
+@media print{@page{size:A4;margin:10mm}.side{padding:0!important;max-width:none!important}.qr-ark{grid-template-columns:1fr 1fr;gap:5mm}.qr-merke{height:62mm;border-radius:0;padding:4mm}.qr-kode{width:42mm;height:42mm}}
+.kom-i-gang{margin-bottom:16px}
+.kom-i-gang ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.kom-i-gang li{display:flex;gap:10px;font-size:15px}
+.kom-i-gang li span{width:18px;flex:none;color:var(--subtle);font-weight:700}
+.kom-i-gang li.ferdig{color:var(--subtle);text-decoration:line-through}
+.kom-i-gang li.ferdig span{color:var(--teal);text-decoration:none}
+.framdrift{height:6px;border-radius:99px;background:#EEECE6;margin-top:10px;overflow:hidden}
+.framdrift span{display:block;height:100%;background:var(--teal)}
