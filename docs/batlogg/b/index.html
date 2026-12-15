@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicehefte – Båtlogg</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1F2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1F2E'/%3E%3Cpath d='M6 22c2.5 2 5 2 7.5 0s5-2 7.5 0 5 2 7.5 0' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M9 18l2-6h10l2 6' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../felles.css?v=1">
+<style>
+.rapport{max-width:760px;margin:0 auto}
+.rhode{background:var(--ink);color:#fff;border-radius:18px 18px 0 0;padding:24px}
+.rhode .meta{color:#C2D0D8}
+.rkropp{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;padding:20px 24px}
+.tall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.tall div{background:var(--teal-soft);border-radius:12px;padding:12px}
+.tall b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--teal)}
+.tall span{font-size:13px;color:#2C3E4A}
+@media (max-width:480px){.tall b{font-size:20px}}
+</style>
+</head>
+<body>
+<main class="side" id="app" aria-live="polite"><p class="tom">Henter servicehefte …</p></main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient('https://kvbnmdjrdgeqfaagmjgt.supabase.co', 'sb_publishable_MNuDMBcXuYAa1PmpYKcMHg_s_timlb3', { auth: { persistSession: false } });
+const app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dato = (d) => d ? new Date(d + (String(d).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const token = ((new URLSearchParams(location.search).get('t') || '').match(/[0-9a-f]{32}/) || [])[0];
+
+function feil(t) { app.innerHTML = `<div class="kort smal tom"><h2>Fant ikke serviceheftet</h2><p>${esc(t)}</p><a class="knapp lys" href="../">Om Båtlogg</a></div>`; }
+
+if (!token) feil('Lenken er ufullstendig. Kopier hele lenken fra e-posten eller meldingen.');
+else {
+  const { data, error } = await sb.rpc('bl_servicehefte', { p_token: token });
+  if (error) feil('Noe gikk galt. Prøv igjen om litt.');
+  else if (!data) feil('Lenken er ugyldig eller er byttet ut. Be verkstedet om en ny.');
+  else {
+    const b = data.bat, v = data.verksted, j = data.jobber || [];
+    document.title = 'Servicehefte – ' + b.navn;
+    const fraVerksted = j.filter((x) => x.kilde === 'verksted').length;
+    const aar = j.length ? new Date(j[j.length - 1].dato).getFullYear() : null;
+    app.innerHTML = `
+    <div class="rapport">
+      <div class="rhode">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <span class="meta" style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Servicehefte</span>
+          ${v ? `<span class="meta">${esc(v.navn)}</span>` : ''}
+        </div>
+        <h1 style="margin-top:8px;color:#fff">${esc(b.navn)}</h1>
+        <p class="meta" style="margin:4px 0 0">${[b.aar && 'Årsmodell ' + b.aar, b.motor, b.reg_nr && 'Reg.nr. ' + b.reg_nr, b.skrognr && 'Skrognr. ' + b.skrognr].filter(Boolean).map(esc).join(' · ')}</p>
+      </div>
+      <div class="rkropp">
+        <div class="tall">
+          <div><b>${j.length}</b><span>oppføringer</span></div>
+          <div><b>${fraVerksted}</b><span>fra verksted</span></div>
+          <div><b>${aar || '–'}</b><span>historikk siden</span></div>
+        </div>
+        ${b.neste_service_dato ? `<div class="melding ok" style="margin-top:14px"><strong>Neste service:</strong> ${esc(b.neste_service_hva || 'Service')} – ${dato(b.neste_service_dato)}</div>` : ''}
+        <h2 style="margin:18px 0 6px">Historikk</h2>
+        <div class="tidslinje">${j.length ? j.map((x) => `
+          <div class="hendelse"><span class="prikk ${x.kilde === 'eier' ? 'eier' : ''}" aria-hidden="true"></span><div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:baseline"><strong>${esc(x.tittel)}</strong><span class="meta">${dato(x.dato)}${x.motortimer != null ? ' · ' + esc(x.motortimer) + ' t' : ''}</span></div>
+            ${x.beskrivelse ? `<p style="margin:4px 0 0;white-space:pre-line;font-size:15px;color:var(--muted)">${esc(x.beskrivelse)}</p>` : ''}
+            <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${x.kilde === 'verksted' ? `<span class="merke teal">Utført av ${esc(x.verksted_navn || 'verksted')}</span>` : '<span class="merke gra">Oppgitt av eier</span>'}${x.endret ? `<span class="meta">Rettet ${dato(x.endret.slice(0, 10))}</span>` : ''}</div>
+          </div></div>`).join('') : '<p class="tom">Ingen oppføringer ennå.</p>'}</div>
+        <p class="meta" style="margin-top:16px">«Utført av» er registrert av verkstedet selv og kan ikke endres av eieren. «Oppgitt av eier» er lagt inn av båteieren.</p>
+        ${v ? `<div class="kort" style="margin-top:16px;background:var(--bg)"><h3>${esc(v.navn)}</h3><p style="margin:6px 0 0;font-size:15px">${[v.adresse && esc(v.adresse), v.telefon && `<a href="tel:${esc(v.telefon.replace(/\s/g, ''))}">${esc(v.telefon)}</a>`, v.epost && `<a href="mailto:${esc(v.epost)}">${esc(v.epost)}</a>`].filter(Boolean).join(' · ')}</p></div>` : ''}
+        <div class="ikke-utskrift" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">
+          <button class="knapp mork" type="button" onclick="window.print()">Skriv ut / lagre som PDF</button>
+          <button class="knapp lys" type="button" id="del">Del lenke</button>
+          ${b.har_eier ? '' : `<a class="knapp lys" href="../app/?knytt=${token}#/registrer?som=eier">Er dette din båt? Knytt den til deg</a>`}
+        </div>
+      </div>
+      <p class="meta" style="text-align:center;margin-top:16px">Laget med <a href="../">Båtlogg</a> · Enkel Orden AS</p>
+    </div>`;
+    document.getElementById('del').onclick = async (ev) => {
+      try { if (navigator.share) await navigator.share({ title: 'Servicehefte – ' + b.navn, url: location.href }); else { await navigator.clipboard.writeText(location.href); ev.target.textContent = 'Lenke kopiert'; } } catch {}
+    };
+  }
+}
+</script>
+</body>
+</html>
