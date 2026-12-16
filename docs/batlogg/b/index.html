@@ -24,7 +24,18 @@
 </style>
 </head>
 <body>
-<main class="side" id="app" aria-live="polite"><p class="tom">Henter servicehefte …</p></main>
+<main class="side" id="app" aria-live="polite"><p class="tom" id="henter">Henter servicehefte …</p></main>
+<script>
+// Dårlig dekning: si fra i stedet for å stå og hente for alltid. Kommer heftet likevel, erstatter det meldingen.
+(function () {
+  function treg() {
+    var h = document.getElementById('henter');
+    if (h) h.outerHTML = '<div class="kort smal tom" id="henter"><h2>Får ikke hentet serviceheftet</h2><p>Sjekk at du har nett, og prøv igjen.</p><button class="knapp mork" type="button" onclick="location.reload()">Prøv igjen</button></div>';
+  }
+  window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') treg(); }, true);
+  setTimeout(treg, 15000);
+})();
+</script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { tillitLinje, versjonerHtml, motortimeAvvik, orgnrVis } from '../tillit.js?v=1';
