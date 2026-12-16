@@ -236,7 +236,7 @@ function visOpprettVerksted() {
     <div class="kort">
       <span class="merke teal">Steg 2 av 2</span>
       <h1 style="margin-top:10px">Om verkstedet</h1>
-      <p class="under">Dette vises for kundene i servicehefte til båten.</p>
+      <p class="under">Dette vises for kundene i serviceheftet til båten.</p>
       <form id="f" style="margin-top:18px" novalidate>
         <p id="m" class="melding" hidden></p>
         <div class="felt"><label for="vo">Organisasjonsnummer</label>
@@ -446,7 +446,7 @@ async function visBat(id) {
         <div class="lenkeboks"><label for="lk" class="skjult">Lenke</label><input id="lk" readonly value="${esc(lenke)}"><button class="knapp lys liten" id="kopier" type="button">Kopier</button></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
           <a class="knapp mork liten" target="_blank" rel="noopener" href="${esc(lenke)}">Åpne</a>
-          ${b.eier_epost ? `<a class="knapp lys liten" href="${esc(mailto(b.eier_epost, 'Servicehefte for ' + b.navn, `Hei${b.eier_navn ? ' ' + b.eier_navn.split(' ')[0] : ''},\n\nHer er servicehefte for ${b.navn}. Der ser du alt vi har gjort på båten, og når neste service er.\n\n${lenke}\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`))}">Send på e-post</a>` : ''}
+          ${b.eier_epost ? `<a class="knapp lys liten" href="${esc(mailto(b.eier_epost, 'Servicehefte for ' + b.navn, `Hei${b.eier_navn ? ' ' + b.eier_navn.split(' ')[0] : ''},\n\nHer er serviceheftet for ${b.navn}. Der ser du alt vi har gjort på båten, og når neste service er.\n\n${lenke}\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`))}">Send på e-post</a>` : ''}
           ${b.eier_telefon ? `<a class="knapp lys liten" href="sms:${esc(b.eier_telefon.replace(/\s/g, ''))}?&body=${encodeURIComponent('Servicehefte for ' + b.navn + ' fra ' + S.verksted.navn + ': ' + lenke)}">SMS</a>` : ''}
         </div>
         <a class="knapp lys liten" href="#/bat/${id}/qr" style="margin-top:10px">QR-klistremerker til båten</a>
