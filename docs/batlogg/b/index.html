@@ -21,6 +21,19 @@
 .tall b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--teal)}
 .tall span{font-size:13px;color:#2C3E4A}
 @media (max-width:480px){.tall b{font-size:20px}}
+.rkropp a[href^="tel:"]{white-space:nowrap}
+/* Nettlesere skriver vanligvis ikke ut bakgrunner: mørk tekst i toppen, og ikke del en oppføring mellom to sider. */
+@media print{
+.side{padding:0}
+.rhode{background:none;color:var(--ink);border:1px solid var(--line);border-bottom:0;padding:16px 24px}
+.rhode h1{color:var(--ink)!important}
+.rhode .meta{color:var(--muted)}
+.tall div{border:1px solid var(--line)}
+.prikk,.merke{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hendelse,.tall,.rkropp .kort{break-inside:avoid}
+.rkropp h2{break-after:avoid}
+.rkropp .kort{padding:8px 0}
+}
 </style>
 </head>
 <body>
@@ -91,7 +104,7 @@ else {
     const avvik = motortimeAvvik(j);
     const aar = j.length ? new Date(j[j.length - 1].dato).getFullYear() : null;
     app.innerHTML = `
-    ${demo ? '<div class="melding ok ikke-utskrift" style="max-width:760px;margin:0 auto 14px"><strong>Eksempel:</strong> Slik ser et servicehefte ut for båteieren og en kjøper. Verkstedet og båten er oppdiktet. <a href="../#pilot">Bli pilotverksted →</a></div>' : ''}
+    ${demo ? '<div class="melding ok" style="max-width:760px;margin:0 auto 14px"><strong>Eksempel:</strong> Slik ser et servicehefte ut for båteieren og en kjøper. Verkstedet og båten er oppdiktet. <a href="../#pilot">Bli pilotverksted →</a></div>' : ''}
     <div class="rapport">
       <div class="rhode">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
