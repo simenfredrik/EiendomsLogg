@@ -276,6 +276,7 @@ input[type=text],input[type=tel]{box-sizing:border-box}
           <p id="form-feil" role="alert" style="display: none; margin: 0; font-size: 14px; color: #A3361A"></p>
           <button id="send-knapp" type="submit" style="margin-top: 6px; height: 52px; font-size: 16px; font-weight: 700; border: 0; border-radius: 11px; background: #E46F2C; color: #1A1206; cursor: pointer">Meld interesse</button>
         </form>
+        <p style="margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: #4A5B67">Vil du heller skrive? Send e-post til <a href="mailto:enkelordenaa@gmail.com?subject=B%C3%A5tlogg">enkelordenaa@gmail.com</a>.</p>
       </div>
       <div data-if="sent">
         <div style="padding: 40px 0; text-align: center">
@@ -496,7 +497,7 @@ form.addEventListener('submit', async (ev) => {
     if (!res.ok) throw new Error(res.status);
     comp.setState({ sent: true });
   } catch (e) {
-    visFeil('Noe gikk galt. Prøv igjen, eller ring oss.');
+    visFeil('Noe gikk galt. Prøv igjen, eller send oss en e-post.');
   } finally {
     knapp.disabled = false; knapp.textContent = 'Meld interesse';
   }
