@@ -22,7 +22,18 @@
     <nav class="meny" id="meny" aria-label="Hovedmeny"></nav>
   </div>
 </header>
-<main class="side" id="app" aria-live="polite"><p class="tom">Laster …</p></main>
+<main class="side" id="app" aria-live="polite"><p class="tom" id="laster">Laster …</p></main>
+<script>
+// Dårlig dekning: si fra i stedet for å stå og laste for alltid. Kommer appen likevel, erstatter den meldingen.
+(function () {
+  function treg() {
+    var l = document.getElementById('laster');
+    if (l) l.outerHTML = '<div class="kort smal tom" id="laster"><h2>Får ikke lastet Båtlogg</h2><p>Sjekk at du har nett, og prøv igjen.</p><button class="knapp mork" type="button" onclick="location.reload()">Prøv igjen</button></div>';
+  }
+  window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') treg(); }, true);
+  setTimeout(treg, 15000);
+})();
+</script>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';

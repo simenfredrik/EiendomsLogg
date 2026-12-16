@@ -75,11 +75,13 @@ function forklaring(j) {
 }
 
 function feil(t) { app.innerHTML = `<div class="kort smal tom"><h2>Fant ikke serviceheftet</h2><p>${esc(t)}</p><a class="knapp lys" href="../">Om Båtlogg</a></div>`; }
+// Nettet eller serveren svikter: heftet finnes trolig, så ikke skriv «Fant ikke».
+function ikkeHentet() { app.innerHTML = '<div class="kort smal tom"><h2>Får ikke hentet serviceheftet</h2><p>Sjekk at du har nett, og prøv igjen om litt.</p><button class="knapp mork" type="button" onclick="location.reload()">Prøv igjen</button></div>'; }
 
 if (!token && !demo) feil('Lenken er ufullstendig. Kopier hele lenken fra e-posten eller meldingen.');
 else {
   const { data, error } = demo ? { data: DEMO, error: null } : await sb.rpc('bl_servicehefte', { p_token: token });
-  if (error) feil('Noe gikk galt. Prøv igjen om litt.');
+  if (error) ikkeHentet();
   else if (!data) feil('Lenken er ugyldig eller er byttet ut. Be verkstedet om en ny.');
   else {
     const b = data.bat, v = data.verksted, j = data.jobber || [];
