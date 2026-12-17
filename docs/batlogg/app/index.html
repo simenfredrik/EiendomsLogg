@@ -51,7 +51,7 @@ const S = { bruker: null, verksted: null, rolle: null, gjenoppretter: false };
 // ---------- hjelpere ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dato = (d) => d ? new Date(d + (String(d).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-const idag = () => new Date().toISOString().slice(0, 10);
+const idag = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }; // norsk dato, også rett etter midnatt
 // Neste service ut fra jobbdatoen: om N måneder, eller 1. april etter jobben (før sjøsetting).
 function nesteFra(jobbDato, valg) {
   const d = new Date((jobbDato || idag()) + 'T12:00:00');
@@ -73,7 +73,7 @@ function feiltekst(e) {
   return m;
 }
 function vis(html) { app.innerHTML = html; window.scrollTo(0, 0); }
-function melding(el, tekst, type = 'feil') { if (!el) return; el.className = 'melding ' + type; el.textContent = tekst; el.hidden = !tekst; }
+function melding(el, tekst, type = 'feil') { if (!el) return; el.className = 'melding ' + type; el.textContent = tekst; el.hidden = !tekst; if (tekst) el.scrollIntoView({ block: 'center' }); } // på mobil står meldingen ofte over det som vises
 async function sjekk(res) { if (res.error) throw res.error; return res.data; }
 function lagreKnapp(form, tekst) { const k = form.querySelector('[type=submit]'); if (k) { k.disabled = !!tekst; if (tekst) { k.dataset.t = k.textContent; k.textContent = tekst; } else if (k.dataset.t) k.textContent = k.dataset.t; } }
 // Oppslag i Brønnøysund går asynkront i databasen: spør igjen til svaret er der.
@@ -519,6 +519,7 @@ async function visBat(id) {
   jf.onsubmit = async (ev) => {
     ev.preventDefault(); melding(jm, '');
     if (!verdi(jf, 'tittel')) return melding(jm, 'Skriv hva som er gjort, eller trykk på en jobb over.');
+    if (jobbFeil(jf)) return melding(jm, jobbFeil(jf));
     lagreKnapp(jf, 'Lagrer …');
     try {
       const t = verdi(jf, 'motortimer');
@@ -581,6 +582,15 @@ function hendelse(j, kanEndre, avvik) {
     </div></div>`;
 }
 
+// Jobbskjemaene sjekkes her, for nettleserens egen kontroll er slått av (novalidate). Gir feilteksten, eller '' når alt er i orden.
+function jobbFeil(f) {
+  const d = f.elements.dato, h = f.elements.motortimer;
+  if (d.validity.badInput) return 'Datoen er ikke gyldig. Fyll inn dag, måned og år.';
+  if (d.value && d.value > idag()) return 'Datoen er fram i tid. Skriv datoen jobben ble gjort.';
+  if (h.validity.badInput || h.value < 0 || h.value > 100000) return 'Motortimer må være et tall mellom 0 og 100 000.';
+  return '';
+}
+
 // Advarsel hvis motortimene er lavere enn tidligere registrert.
 function timerVarsel(jobber, datoFelt, timerFelt, el) {
   const sjekkTimer = () => {
@@ -606,6 +616,7 @@ function endreJobb(j, ferdig) {
   f.onsubmit = async (ev) => {
     ev.preventDefault();
     if (!verdi(f, 'tittel')) return melding(m, 'Feltet «Hva er gjort» kan ikke være tomt.');
+    if (jobbFeil(f)) return melding(m, jobbFeil(f));
     const t = verdi(f, 'motortimer');
     try { await sjekk(await sb.from('bl_jobb').update({ tittel: verdi(f, 'tittel'), dato: verdi(f, 'dato') || j.dato, motortimer: t ? parseInt(t, 10) : null, beskrivelse: verdi(f, 'beskrivelse') }).eq('id', j.id)); ferdig(); }
     catch (e) { melding(m, feiltekst(e)); }
@@ -856,7 +867,8 @@ async function visImport() {
       <div id="forhand"></div></div>`;
     const oppdater = () => {
       const kart = {}; steg2.querySelectorAll('select').forEach((s) => { if (s.value !== '') kart[s.dataset.felt] = +s.value; });
-      const ut = [], hopp = { tom: 0, dup: 0, dato: 0 };
+      const ut = [], hopp = { tom: 0, dup: 0, like: 0, dato: 0 };
+      const regSett = new Set(); // samme båt flere ganger i listen, f.eks. én rad per faktura
       for (const r of data) {
         const g = (f) => (kart[f] != null ? (r[kart[f]] || '').trim() : '') || null;
         const rad = { verksted_id: S.verksted.id };
@@ -866,6 +878,7 @@ async function visImport() {
         const datoTekst = rad.neste_service_dato; rad.neste_service_dato = tolkDato(datoTekst);
         const reg = (rad.reg_nr || '').replace(/\s/g, '').toUpperCase();
         if ((reg && regFinnes.has(reg)) || parFinnes.has(((rad.navn || '') + '|' + (rad.eier_navn || '')).toLowerCase())) { hopp.dup++; continue; }
+        if (/\d/.test(reg)) { if (regSett.has(reg)) { hopp.like++; continue; } regSett.add(reg); } // «-» og «ukjent» er ikke et reg.nr.
         if (datoTekst && !rad.neste_service_dato) hopp.dato++;
         ut.push(rad);
       }
@@ -875,8 +888,9 @@ async function visImport() {
         <div style="overflow-x:auto;margin-top:8px"><table class="import-tabell"><thead><tr><th>Båt</th><th>År</th><th>Motor</th><th>Eier</th><th>E-post</th><th>Mobil</th><th>Neste service</th></tr></thead>
         <tbody>${vist.map((x) => `<tr><td>${esc(x.navn)}</td><td>${esc(x.aar || '')}</td><td>${esc(x.motor || '')}</td><td>${esc(x.eier_navn || '')}</td><td>${esc(x.eier_epost || '')}</td><td>${esc(x.eier_telefon || '')}</td><td>${x.neste_service_dato ? dato(x.neste_service_dato) : ''}</td></tr>`).join('')}</tbody></table></div>
         ${ut.length > 5 ? `<p class="hjelp">… og ${ut.length - 5} til.</p>` : ''}
-        ${hopp.dup ? `<p class="hjelp">${hopp.dup} rader hoppes over fordi båten finnes fra før.</p>` : ''}
-        ${hopp.tom ? `<p class="hjelp">${hopp.tom} rader mangler merke/modell og hoppes over.</p>` : ''}
+        ${hopp.dup ? `<p class="hjelp">${hopp.dup} ${hopp.dup === 1 ? 'rad' : 'rader'} hoppes over fordi båten finnes fra før.</p>` : ''}
+        ${hopp.like ? `<p class="hjelp">${hopp.like} ${hopp.like === 1 ? 'rad' : 'rader'} hoppes over fordi samme reg.nr. står lenger opp i listen.</p>` : ''}
+        ${hopp.tom ? `<p class="hjelp">${hopp.tom} ${hopp.tom === 1 ? 'rad' : 'rader'} mangler merke/modell og hoppes over.</p>` : ''}
         ${hopp.dato ? `<p class="hjelp" style="color:var(--danger)">${hopp.dato} ${hopp.dato === 1 ? 'dato' : 'datoer'} for neste service kunne ikke leses, og blir stående tom${hopp.dato === 1 ? '' : 'me'}. Skriv datoen som 15.04.2027.</p>` : ''}
         <p id="im" class="melding" hidden></p>
         <button class="knapp primar" type="button" id="importer" ${ut.length ? '' : 'disabled'}>Importer ${ut.length} ${ut.length === 1 ? 'båt' : 'båter'}</button>`;
@@ -975,6 +989,7 @@ async function visEierBat(id) {
   if (ef) ef.onsubmit = async (ev) => {
     ev.preventDefault(); const em = document.getElementById('em');
     if (!verdi(ef, 'tittel')) return melding(em, 'Skriv hva som er gjort.');
+    if (jobbFeil(ef)) return melding(em, jobbFeil(ef));
     lagreKnapp(ef, 'Lagrer …');
     const t = verdi(ef, 'motortimer');
     try { await sjekk(await sb.from('bl_jobb').insert({ bat_id: id, kilde: 'eier', tittel: verdi(ef, 'tittel'), dato: verdi(ef, 'dato') || idag(), motortimer: t ? parseInt(t, 10) : null, beskrivelse: verdi(ef, 'beskrivelse') })); visEierBat(id); }
