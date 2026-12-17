@@ -546,6 +546,8 @@ async function visBat(id) {
   document.getElementById('rediger').onclick = () => {
     vis(`<div class="hode"><div><a href="#/bat/${id}">← ${esc(b.navn)}</a><h1 style="margin-top:6px">Rediger båt</h1></div></div>
       <form class="kort" id="f" novalidate style="max-width:760px">${batSkjema(b)}<div style="display:flex;gap:8px"><button class="knapp primar" type="submit">Lagre</button><a class="knapp lys" href="#/bat/${id}">Avbryt</a></div></form>`);
+    // Adressen er den samme som båtsiden, så lenkene tilbake må tegne båtsiden selv.
+    app.querySelectorAll(`a[href="#/bat/${id}"]`).forEach((a) => a.onclick = (ev) => { ev.preventDefault(); visBat(id); });
     const f = document.getElementById('f'), m = document.getElementById('m');
     f.onsubmit = async (ev) => {
       ev.preventDefault(); const data = lesBat(f);
