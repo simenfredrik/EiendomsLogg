@@ -86,6 +86,13 @@ async function brreg(rpc, params) {
   }
   throw new Error('Brønnøysundregistrene svarer ikke akkurat nå. Prøv igjen om litt.');
 }
+// Hilsen med fornavn. Tåler «Nordmann, Ola», og skriver bare «Hei,» når fornavnet er usikkert (firma, «K. Berg»).
+function hilsen(navn) {
+  const n = (navn || '').trim();
+  if (n.split(/[\s,]+/).some((o) => /^(AS|ASA|ENK|DA|ANS|SA|NUF)$/.test(o)) || /\sas$/i.test(n)) return 'Hei,';
+  const fornavn = (n.includes(',') ? n.split(',')[1] : n).trim().split(/\s+/)[0];
+  return /^\p{L}[\p{L}'’-]+$/u.test(fornavn) ? `Hei ${fornavn},` : 'Hei,';
+}
 function mailto(til, emne, tekst) { return 'mailto:' + encodeURIComponent(til || '') + '?subject=' + encodeURIComponent(emne) + '&body=' + encodeURIComponent(tekst); }
 
 // ---------- innlogging og roller ----------
@@ -467,7 +474,7 @@ async function visBat(id) {
         <div class="lenkeboks"><label for="lk" class="skjult">Lenke</label><input id="lk" readonly value="${esc(lenke)}"><button class="knapp lys liten" id="kopier" type="button">Kopier</button></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
           <a class="knapp mork liten" target="_blank" rel="noopener" href="${esc(lenke)}">Åpne</a>
-          ${b.eier_epost ? `<a class="knapp lys liten" href="${esc(mailto(b.eier_epost, 'Servicehefte for ' + b.navn, `Hei${b.eier_navn ? ' ' + b.eier_navn.split(' ')[0] : ''},\n\nHer er serviceheftet for ${b.navn}. Der ser du alt vi har gjort på båten, og når neste service er.\n\n${lenke}\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`))}">Send på e-post</a>` : ''}
+          ${b.eier_epost ? `<a class="knapp lys liten" href="${esc(mailto(b.eier_epost, 'Servicehefte for ' + b.navn, `${hilsen(b.eier_navn)}\n\nHer er serviceheftet for ${b.navn}. Der ser du alt vi har gjort på båten, og når neste service er.\n\n${lenke}\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`))}">Send på e-post</a>` : ''}
           ${b.eier_telefon ? `<a class="knapp lys liten" href="sms:${esc(b.eier_telefon.replace(/\s/g, ''))}?&body=${encodeURIComponent('Servicehefte for ' + b.navn + ' fra ' + S.verksted.navn + ': ' + lenke)}">SMS</a>` : ''}
         </div>
         <a class="knapp lys liten" href="#/bat/${id}/qr" style="margin-top:10px">QR-klistremerker til båten</a>
@@ -693,7 +700,7 @@ async function visNeste() {
     const forfalt = dagerTil(b.neste_service_dato) < 0;
     // Liten forbokstav midt i setningen, men la merkenavn og forkortelser stå (Volvo Penta, EU-kontroll).
     const hva = (b.neste_service_hva || 'service').replace(/^[A-ZÆØÅ](?=[a-zæøå])/, (c) => c.toLowerCase());
-    const tekst = `Hei${b.eier_navn ? ' ' + b.eier_navn.split(' ')[0] : ''},\n\n${forfalt ? 'Det er på tide med' : 'Det nærmer seg'} ${hva} på ${b.navn} (${forfalt ? 'satt opp til ' : ''}${dato(b.neste_service_dato)}). Vil du at vi setter av tid?\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`;
+    const tekst = `${hilsen(b.eier_navn)}\n\n${forfalt ? 'Det er på tide med' : 'Det nærmer seg'} ${hva} på ${b.navn} (${forfalt ? 'satt opp til ' : ''}${dato(b.neste_service_dato)}). Vil du at vi setter av tid?\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`;
     return `<div class="listepost"><a href="#/bat/${b.id}" style="text-decoration:none;color:inherit"><strong>${esc(b.navn)}</strong><br><span class="meta">${esc(b.eier_navn || 'Ukjent eier')} · ${esc(b.neste_service_hva || 'Service')}</span></a>
       <span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center">${nesteMerke(b)}
       ${b.eier_epost ? `<a class="knapp lys liten" href="${esc(mailto(b.eier_epost, (forfalt ? 'Tid for service på ' : 'Snart tid for service på ') + b.navn, tekst))}">E-post</a>` : ''}
@@ -817,6 +824,21 @@ const IMPORT_FELT = [
   ['neste_service_dato', 'Neste service – dato', /(neste.*(dato|service)|service.*dato)/i, /sist|forrige|utført|hva/i],
   ['neste_service_hva', 'Neste service – hva', /(neste.*hva|hva)/i, /sist|forrige|gjort|utført/i]
 ];
+// Lister med «Merke» og «Modell», eller «Fornavn» og «Etternavn», hver for seg: legg til en kolonne der de er satt sammen.
+function slaSammen(rader) {
+  const hode = [...rader[0]], data = rader.slice(1).map((r) => hode.map((_, i) => r[i] || '')), gjett = {}, brukt = new Set();
+  const par = (felt, re1, re2) => {
+    const a = hode.findIndex((h) => re1.test(h)), b = hode.findIndex((h) => re2.test(h));
+    if (a < 0 || b < 0) return;
+    if (data.every((r) => !r[b] || /^(19|20)\d\d$/.test(r[b]))) return; // «Modell» brukt om årsmodell
+    gjett[felt] = hode.length; brukt.add(a).add(b).add(hode.length);
+    hode.push(hode[a] + ' + ' + hode[b]);
+    for (const r of data) r.push((r[b] + ' ').toLowerCase().startsWith(r[a].toLowerCase() + ' ') ? r[b] : [r[a], r[b]].filter(Boolean).join(' '));
+  };
+  par('navn', /^(båt)?merke$/i, /^(båt)?modell$/i);
+  par('eier_navn', /fornavn/i, /etternavn/i);
+  return { hode, data, gjett, brukt };
+}
 function lesTabell(tekst) {
   tekst = tekst.replace(/\r\n?/g, '\n');
   const forste = tekst.split('\n').find((l) => l.trim()) || '';
@@ -875,10 +897,9 @@ async function visImport() {
     if (rader.length < 2) return melding(m, 'Fant ingen rader. Husk å ta med overskriftsraden og minst én båt.');
     if (rader.length > 501) return melding(m, 'Maks 500 båter om gangen. Del opp listen.');
     melding(m, '');
-    const hode = rader[0], data = rader.slice(1);
-    const brukt = new Set();
-    const gjett = {};
+    const { hode, data, gjett, brukt } = slaSammen(rader);
     for (const [felt, , re, ikke] of IMPORT_FELT) {
+      if (gjett[felt] != null) continue;
       const i = hode.findIndex((h, idx) => !brukt.has(idx) && re.test(h) && !(ikke && ikke.test(h)));
       if (i >= 0) { gjett[felt] = i; brukt.add(i); }
     }
