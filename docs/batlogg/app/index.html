@@ -337,8 +337,9 @@ async function visBaater() {
   const liste = document.getElementById('liste');
   let filter = 'alle';
   const tegn = () => {
-    const ql = (document.getElementById('sok')?.value || '').toLowerCase();
-    const utvalg = baater.filter(grupper[filter]).filter((b) => !ql || [b.navn, b.eier_navn, b.reg_nr, b.motor].some((x) => (x || '').toLowerCase().includes(ql)));
+    const ql = (document.getElementById('sok')?.value || '').trim().toLowerCase();
+    const utenRom = (x) => (x || '').toLowerCase().replace(/\s/g, ''); // «ABC123» skal finne «ABC 123», og omvendt
+    const utvalg = baater.filter(grupper[filter]).filter((b) => !ql || [b.navn, b.eier_navn, b.reg_nr, b.motor].some((x) => (x || '').toLowerCase().includes(ql)) || utenRom(b.reg_nr).includes(utenRom(ql)));
     liste.innerHTML = utvalg.length ? utvalg.map((b) => `
       <a class="listepost" href="#/bat/${b.id}">
         <span><strong>${esc(b.navn)}</strong>${b.aar ? ' · ' + esc(b.aar) : ''}<br><span class="meta">${esc(b.eier_navn || 'Ingen eier registrert')}${b.reg_nr ? ' · ' + esc(b.reg_nr) : ''}</span></span>
@@ -384,6 +385,10 @@ function batSkjema(b = {}) {
       <div class="felt"><label for="et">Mobil</label><input id="et" name="eier_telefon" type="tel" maxlength="40" value="${esc(b.eier_telefon)}"></div>
     </div>`;
 }
+function aarFeil(f) {
+  const a = f.elements.aar;
+  return a.validity.badInput || (a.value && (a.value < 1900 || a.value > 2100)) ? 'Årsmodell må skrives med fire siffer, f.eks. 2016.' : '';
+}
 function lesBat(f) {
   const aar = verdi(f, 'aar');
   return { navn: verdi(f, 'navn'), aar: aar ? parseInt(aar, 10) : null, motor: verdi(f, 'motor'), reg_nr: verdi(f, 'reg_nr'), skrognr: verdi(f, 'skrognr'),
@@ -398,6 +403,7 @@ function visNyBat() {
     ev.preventDefault();
     const data = lesBat(f);
     if (!data.navn) return melding(m, 'Skriv inn merke og modell.');
+    if (aarFeil(f)) return melding(m, aarFeil(f));
     lagreKnapp(f, 'Lagrer …');
     try {
       const b = await sjekk(await sb.from('bl_bat').insert({ ...data, verksted_id: S.verksted.id }).select('id').single());
@@ -535,7 +541,16 @@ async function visBat(id) {
   const nf = document.getElementById('nf'), nm = document.getElementById('nm');
   nf.onsubmit = async (ev) => {
     ev.preventDefault();
-    try { await sjekk(await sb.from('bl_bat').update({ neste_service_dato: verdi(nf, 'dato'), neste_service_hva: verdi(nf, 'hva') }).eq('id', id)); visBat(id); }
+    if (datoFeil(nf.elements.dato)) return melding(nm, datoFeil(nf.elements.dato));
+    try {
+      await sjekk(await sb.from('bl_bat').update({ neste_service_dato: verdi(nf, 'dato'), neste_service_hva: verdi(nf, 'hva') }).eq('id', id));
+      // Siden tegnes på nytt. Ta vare på en jobb som er påbegynt, men ikke lagret.
+      const kladd = ['tittel', 'dato', 'motortimer', 'beskrivelse'].map((n) => [n, jf.elements[n].value]);
+      const pabegynt = kladd.some(([n, v]) => n !== 'dato' && v);
+      await visBat(id);
+      const ny = document.getElementById('jf');
+      if (pabegynt && ny) for (const [n, v] of kladd) if (v) { ny.elements[n].value = v; ny.elements[n].dispatchEvent(new Event('input')); ny.elements[n].dispatchEvent(new Event('change')); }
+    }
     catch (e) { melding(nm, feiltekst(e)); }
   };
 
@@ -558,6 +573,7 @@ async function visBat(id) {
     f.onsubmit = async (ev) => {
       ev.preventDefault(); const data = lesBat(f);
       if (!data.navn) return melding(m, 'Skriv inn merke og modell.');
+      if (aarFeil(f)) return melding(m, aarFeil(f));
       lagreKnapp(f, 'Lagrer …');
       try { await sjekk(await sb.from('bl_bat').update(data).eq('id', id)); location.hash = '#/bat/' + id; visBat(id); }
       catch (e) { melding(m, feiltekst(e)); lagreKnapp(f); }
@@ -582,10 +598,17 @@ function hendelse(j, kanEndre, avvik) {
     </div></div>`;
 }
 
+// Halvferdige datoer blir tomme, og «26» i årsfeltet blir år 0026. Gir feilteksten, eller '' når datoen er i orden eller tom.
+function datoFeil(d) {
+  if (d.validity.badInput) return 'Datoen er ikke gyldig. Fyll inn dag, måned og år.';
+  if (d.value && d.value < '1900') return 'Skriv hele årstallet i datoen, f.eks. ' + idag().slice(0, 4) + '.';
+  return '';
+}
+
 // Jobbskjemaene sjekkes her, for nettleserens egen kontroll er slått av (novalidate). Gir feilteksten, eller '' når alt er i orden.
 function jobbFeil(f) {
   const d = f.elements.dato, h = f.elements.motortimer;
-  if (d.validity.badInput) return 'Datoen er ikke gyldig. Fyll inn dag, måned og år.';
+  if (datoFeil(d)) return datoFeil(d);
   if (d.value && d.value > idag()) return 'Datoen er fram i tid. Skriv datoen jobben ble gjort.';
   if (h.validity.badInput || h.value < 0 || h.value > 100000) return 'Motortimer må være et tall mellom 0 og 100 000.';
   return '';
