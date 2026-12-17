@@ -737,34 +737,38 @@ async function visQr(id) {
 }
 
 // ---------- verksted: import fra Excel/CSV ----------
+// Felt, ledetekst, overskrifter som passer, og overskrifter som ligner, men er noe annet (f.eks. «Kundenr» er ikke navnet på kunden).
 const IMPORT_FELT = [
-  ['navn', 'Merke og modell *', /^(båt|baat|modell|merke|båttype|type|navn på båt|båtnavn)/i],
-  ['aar', 'Årsmodell', /(år|aar|årsmodell|year)/i],
-  ['motor', 'Motor', /motor|engine/i],
-  ['reg_nr', 'Reg.nr.', /reg/i],
+  ['navn', 'Merke og modell *', /^(båt|baat|modell|merke|båttype|type|navn på båt|båtnavn)/i, /eier|nr|nummer|plass|motor|år$|årsmodell/i],
+  ['aar', 'Årsmodell', /(år|aar|årsmodell|year)/i, /service/i],
+  ['motor', 'Motor', /motor|engine/i, /nr|nummer|timer|år/i],
+  ['reg_nr', 'Reg.nr.', /reg/i, /dato|registrert/i],
   ['skrognr', 'Skrognr.', /skrog|hin|cin/i],
-  ['eier_navn', 'Eier – navn', /(eier|kunde|owner|navn)/i],
+  ['eier_navn', 'Eier – navn', /(eier|kunde|owner|navn)/i, /nr|nummer|post|mail|tlf|telefon|mobil|phone|adresse|type|gruppe|^båt(?!eier)/i],
   ['eier_epost', 'Eier – e-post', /(e-?post|mail)/i],
   ['eier_telefon', 'Eier – mobil', /(tlf|telefon|mobil|phone)/i],
-  ['neste_service_dato', 'Neste service – dato', /(neste.*(dato|service)|service.*dato)/i],
-  ['neste_service_hva', 'Neste service – hva', /(neste.*hva|hva)/i]
+  ['neste_service_dato', 'Neste service – dato', /(neste.*(dato|service)|service.*dato)/i, /sist|forrige|utført|hva/i],
+  ['neste_service_hva', 'Neste service – hva', /(neste.*hva|hva)/i, /sist|forrige|gjort|utført/i]
 ];
 function lesTabell(tekst) {
-  const linjer = tekst.replace(/\r/g, '').split('\n').filter((l) => l.trim());
-  if (!linjer.length) return [];
-  const forste = linjer[0];
+  tekst = tekst.replace(/\r\n?/g, '\n');
+  const forste = tekst.split('\n').find((l) => l.trim()) || '';
   const skille = forste.includes('\t') ? '\t' : (forste.split(';').length >= forste.split(',').length ? ';' : ',');
-  const delLinje = (l) => {
-    const ut = []; let cur = '', q = false;
-    for (let i = 0; i < l.length; i++) {
-      const c = l[i];
-      if (c === '"') { if (q && l[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
-      else if (c === skille && !q) { ut.push(cur); cur = ''; }
+  // Anførselstegn først i en celle betyr at cellen kan inneholde linjeskift og skilletegn. Ellers er de vanlig tekst (15").
+  const les = (medSitat) => {
+    const rader = []; let rad = [], cur = '', q = false;
+    for (let i = 0; i < tekst.length; i++) {
+      const c = tekst[i];
+      if (q) { if (c !== '"') cur += c; else if (tekst[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else if (c === '"' && medSitat && !cur.trim()) { cur = ''; q = true; }
+      else if (c === skille) { rad.push(cur); cur = ''; }
+      else if (c === '\n') { rad.push(cur); rader.push(rad); rad = []; cur = ''; }
       else cur += c;
     }
-    ut.push(cur); return ut.map((x) => x.trim());
+    rad.push(cur); rader.push(rad);
+    return q ? null : rader;
   };
-  return linjer.map(delLinje);
+  return (les(true) || les(false)).map((r) => r.map((x) => x.trim())).filter((r) => r.some(Boolean));
 }
 // Excel på Windows lagrer ofte CSV i Windows-1252, ikke UTF-8. Da må æ, ø og å leses deretter.
 function lesTekstfil(buf) {
@@ -773,9 +777,12 @@ function lesTekstfil(buf) {
 }
 function tolkDato(v) {
   if (!v) return null; v = String(v).trim();
-  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-  m = v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
-  return null;
+  let aar, mnd, dag;
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) [, aar, mnd, dag] = m;
+  else { m = v.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(\s+\d.*)?$/); if (!m) return null; [, dag, mnd, aar] = m; if (aar.length === 2) aar = '20' + aar; }
+  const d = new Date(Date.UTC(+aar, +mnd - 1, +dag));
+  if (d.getUTCMonth() !== +mnd - 1 || d.getUTCDate() !== +dag) return null; // finnes ikke, f.eks. 31. februar
+  return `${aar}-${mnd.padStart(2, '0')}-${dag.padStart(2, '0')}`;
 }
 async function visImport() {
   tegnMeny('baater');
@@ -804,8 +811,8 @@ async function visImport() {
     const hode = rader[0], data = rader.slice(1);
     const brukt = new Set();
     const gjett = {};
-    for (const [felt, , re] of IMPORT_FELT) {
-      const i = hode.findIndex((h, idx) => !brukt.has(idx) && re.test(h));
+    for (const [felt, , re, ikke] of IMPORT_FELT) {
+      const i = hode.findIndex((h, idx) => !brukt.has(idx) && re.test(h) && !(ikke && ikke.test(h)));
       if (i >= 0) { gjett[felt] = i; brukt.add(i); }
     }
     const valg = (felt) => `<select data-felt="${felt}"><option value="">– ikke importer –</option>${hode.map((h, i) => `<option value="${i}" ${gjett[felt] === i ? 'selected' : ''}>${esc(h || 'Kolonne ' + (i + 1))}</option>`).join('')}</select>`;
@@ -816,16 +823,17 @@ async function visImport() {
       <div id="forhand"></div></div>`;
     const oppdater = () => {
       const kart = {}; steg2.querySelectorAll('select').forEach((s) => { if (s.value !== '') kart[s.dataset.felt] = +s.value; });
-      const ut = [], hopp = { tom: 0, dup: 0 };
+      const ut = [], hopp = { tom: 0, dup: 0, dato: 0 };
       for (const r of data) {
         const g = (f) => (kart[f] != null ? (r[kart[f]] || '').trim() : '') || null;
         const rad = { verksted_id: S.verksted.id };
         for (const [felt] of IMPORT_FELT) rad[felt] = g(felt);
         if (!rad.navn) { hopp.tom++; continue; }
         const aar = parseInt(rad.aar, 10); rad.aar = aar >= 1900 && aar <= 2100 ? aar : null;
-        rad.neste_service_dato = tolkDato(rad.neste_service_dato);
+        const datoTekst = rad.neste_service_dato; rad.neste_service_dato = tolkDato(datoTekst);
         const reg = (rad.reg_nr || '').replace(/\s/g, '').toUpperCase();
         if ((reg && regFinnes.has(reg)) || parFinnes.has(((rad.navn || '') + '|' + (rad.eier_navn || '')).toLowerCase())) { hopp.dup++; continue; }
+        if (datoTekst && !rad.neste_service_dato) hopp.dato++;
         ut.push(rad);
       }
       const vist = ut.slice(0, 5);
@@ -836,6 +844,7 @@ async function visImport() {
         ${ut.length > 5 ? `<p class="hjelp">… og ${ut.length - 5} til.</p>` : ''}
         ${hopp.dup ? `<p class="hjelp">${hopp.dup} rader hoppes over fordi båten finnes fra før.</p>` : ''}
         ${hopp.tom ? `<p class="hjelp">${hopp.tom} rader mangler merke/modell og hoppes over.</p>` : ''}
+        ${hopp.dato ? `<p class="hjelp" style="color:var(--danger)">${hopp.dato} ${hopp.dato === 1 ? 'dato' : 'datoer'} for neste service kunne ikke leses, og blir stående tom${hopp.dato === 1 ? '' : 'me'}. Skriv datoen som 15.04.2027.</p>` : ''}
         <p id="im" class="melding" hidden></p>
         <button class="knapp primar" type="button" id="importer" ${ut.length ? '' : 'disabled'}>Importer ${ut.length} ${ut.length === 1 ? 'båt' : 'båter'}</button>`;
       document.getElementById('importer').onclick = async (ev) => {
