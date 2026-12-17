@@ -635,10 +635,13 @@ async function visNeste() {
   const snart = baater.filter((b) => dagerTil(b.neste_service_dato) <= 60);
   const senere = baater.filter((b) => dagerTil(b.neste_service_dato) > 60);
   const post = (b) => {
-    const tekst = `Hei${b.eier_navn ? ' ' + b.eier_navn.split(' ')[0] : ''},\n\nDet nærmer seg ${b.neste_service_hva ? b.neste_service_hva.toLowerCase() : 'service'} på ${b.navn} (${dato(b.neste_service_dato)}). Vil du at vi setter av tid?\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`;
+    const forfalt = dagerTil(b.neste_service_dato) < 0;
+    // Liten forbokstav midt i setningen, men la merkenavn og forkortelser stå (Volvo Penta, EU-kontroll).
+    const hva = (b.neste_service_hva || 'service').replace(/^[A-ZÆØÅ](?=[a-zæøå])/, (c) => c.toLowerCase());
+    const tekst = `Hei${b.eier_navn ? ' ' + b.eier_navn.split(' ')[0] : ''},\n\n${forfalt ? 'Det er på tide med' : 'Det nærmer seg'} ${hva} på ${b.navn} (${forfalt ? 'satt opp til ' : ''}${dato(b.neste_service_dato)}). Vil du at vi setter av tid?\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`;
     return `<div class="listepost"><a href="#/bat/${b.id}" style="text-decoration:none;color:inherit"><strong>${esc(b.navn)}</strong><br><span class="meta">${esc(b.eier_navn || 'Ukjent eier')} · ${esc(b.neste_service_hva || 'Service')}</span></a>
       <span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center">${nesteMerke(b)}
-      ${b.eier_epost ? `<a class="knapp lys liten" href="${esc(mailto(b.eier_epost, 'Snart tid for service på ' + b.navn, tekst))}">E-post</a>` : ''}
+      ${b.eier_epost ? `<a class="knapp lys liten" href="${esc(mailto(b.eier_epost, (forfalt ? 'Tid for service på ' : 'Snart tid for service på ') + b.navn, tekst))}">E-post</a>` : ''}
       ${b.eier_telefon ? `<a class="knapp lys liten" href="sms:${esc(b.eier_telefon.replace(/\s/g, ''))}?&body=${encodeURIComponent(tekst)}">SMS</a>` : ''}</span></div>`;
   };
   const adresser = [...new Set(snart.map((b) => (b.eier_epost || '').trim()).filter(Boolean))];
