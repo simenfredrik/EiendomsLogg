@@ -761,6 +761,11 @@ function lesTabell(tekst) {
   };
   return linjer.map(delLinje);
 }
+// Excel på Windows lagrer ofte CSV i Windows-1252, ikke UTF-8. Da må æ, ø og å leses deretter.
+function lesTekstfil(buf) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch { return new TextDecoder('windows-1252').decode(buf); }
+}
 function tolkDato(v) {
   if (!v) return null; v = String(v).trim();
   let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
@@ -848,11 +853,11 @@ async function visImport() {
       if (/\.xlsx?$/i.test(fil.name)) {
         melding(m, 'Leser Excel-filen …', 'ok');
         const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
-        const bok = XLSX.read(await fil.arrayBuffer(), { type: 'array', cellDates: true });
+        const bok = XLSX.read(await fil.arrayBuffer(), { type: 'array', cellDates: true, dateNF: 'yyyy-mm-dd' });
         const ark = bok.Sheets[bok.SheetNames[0]];
         const rader = XLSX.utils.sheet_to_json(ark, { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' }).map((r) => r.map((c) => String(c ?? '').trim())).filter((r) => r.some(Boolean));
         vis2(rader);
-      } else vis2(lesTabell(await fil.text()));
+      } else vis2(lesTabell(lesTekstfil(await fil.arrayBuffer())));
     } catch (e) { melding(m, 'Klarte ikke å lese filen. Prøv å lagre den som CSV, eller lim inn fra Excel.'); }
   };
 }
