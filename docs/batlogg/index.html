@@ -29,6 +29,9 @@ input:focus,button:focus-visible,a:focus-visible{outline:2px solid #0E6B70;outli
 .dots{background-image:radial-gradient(rgba(14,107,112,0.16) 1px,transparent 1.4px);background-size:22px 22px}
 button{font-family:inherit}
 input[type=text],input[type=tel]{box-sizing:border-box}
+@media (max-width:600px){.topp-rad{flex-wrap:nowrap!important;gap:10px!important}.topp-rad>a{font-size:19px!important;gap:8px!important}.meny{flex-wrap:nowrap!important;gap:12px!important;font-size:14px!important}.meny a{white-space:nowrap}.meny a.knapp-liten{padding:10px 11px!important}.kun-pc{display:none!important}}
+@media (max-width:374px){.meny{font-size:13px!important;gap:10px!important}.meny a.knapp-liten{padding:9px!important}}
+@media (max-width:345px){.meny a:not(.knapp-liten){display:none}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -38,18 +41,18 @@ input[type=text],input[type=tel]{box-sizing:border-box}
 <div style="font-family: Inter, system-ui, sans-serif; color: #0B1F2E; background: #F7F5F0; min-height: 100vh; -webkit-font-smoothing: antialiased">
 
 <header style="border-bottom: 1px solid #E3E1DA; background: #F7F5F0">
-  <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+  <div class="topp-rad" style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
     <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0B1F2E; font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 21px">
       <span style="width: 34px; height: 34px; border-radius: 9px; background: #0B1F2E; display: flex; align-items: center; justify-content: center">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"></path><path d="M5 14.5l1.5-5h11l1.5 5"></path><path d="M12 9.5V3l4 3"></path></svg>
       </span>
-      Båtlogg <span style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #0E6B70; background: #E8F2F2; padding: 4px 9px; border-radius: 6px">for verksteder</span>
+      Båtlogg <span class="kun-pc" style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #0E6B70; background: #E8F2F2; padding: 4px 9px; border-radius: 6px">for verksteder</span>
     </a>
-    <nav aria-label="Hovedmeny" style="display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15px; font-weight: 500; align-items: center">
-      <a href="#fordeler" style="text-decoration: none; color: #2C3E4A">Fordeler</a>
-      <a href="#hvordan" style="text-decoration: none; color: #2C3E4A">Slik fungerer det</a>
+    <nav class="meny" aria-label="Hovedmeny" style="display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15px; font-weight: 500; align-items: center">
+      <a class="kun-pc" href="#fordeler" style="text-decoration: none; color: #2C3E4A">Fordeler</a>
+      <a class="kun-pc" href="#hvordan" style="text-decoration: none; color: #2C3E4A">Slik fungerer det</a>
       <a href="app/" style="text-decoration: none; color: #2C3E4A">Logg inn</a>
-      <a href="#pilot" style="text-decoration: none; background: #0B1F2E; color: #FFFFFF; padding: 11px 18px; border-radius: 10px; font-weight: 600">Bli pilotverksted</a>
+      <a class="knapp-liten" href="#pilot" style="text-decoration: none; background: #0B1F2E; color: #FFFFFF; padding: 11px 18px; border-radius: 10px; font-weight: 600">Bli pilotverksted</a>
     </nav>
   </div>
 </header>
@@ -58,7 +61,7 @@ input[type=text],input[type=tel]{box-sizing:border-box}
   <div style="max-width: 1200px; margin: 0 auto; padding: clamp(40px, 7vw, 72px) 24px clamp(56px, 8vw, 96px); display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
     <div style="flex: 1 1 460px; min-width: 0">
       <div style="display: inline-flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; background: #FFFFFF; border: 1px solid #E3E1DA; padding: 6px 14px 6px 6px; border-radius: 999px">
-        <span style="background: #0E6B70; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px">Pilot 2027</span>
+        <span style="flex: none; white-space: nowrap; background: #0E6B70; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px">Pilot 2027</span>
         Pilotplasser for verksteder i hele Norge
       </div>
       <h1 style="margin: 24px 0 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(36px, 6.6vw, 58px); font-weight: 800; line-height: 1.03; letter-spacing: -0.035em">Digitalt servicehefte for båtene dere har inne.</h1>

@@ -68,7 +68,7 @@ function feiltekst(e) {
   if (/already registered|already exists/i.test(m)) return 'Det finnes allerede en konto med denne e-postadressen. Logg inn i stedet.';
   if (/Password should be at least/i.test(m)) return 'Passordet må ha minst 6 tegn.';
   if (/row-level security|permission denied/i.test(m)) return 'Du har ikke tilgang til å gjøre dette.';
-  if (/Failed to fetch|NetworkError/i.test(m)) return 'Får ikke kontakt med serveren. Sjekk nettet og prøv igjen.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Får ikke kontakt med serveren. Sjekk nettet og prøv igjen.';
   if (/bl_bat_slett|violates row-level security.*bl_bat/i.test(m)) return 'Båten har servicehistorikk og kan ikke slettes.';
   return m;
 }
@@ -113,7 +113,10 @@ function tegnMeny(aktiv) {
 }
 
 // ---------- ruter ----------
+// «await» foran visningene er nødvendig: uten den fanger ikke catch at nettet svikter.
+let ruteNr = 0;
 async function rute() {
+  const nr = ++ruteNr;
   const hash = location.hash || '#/';
   const [sti, sok] = hash.slice(1).split('?');
   const del = sti.split('/').filter(Boolean);
@@ -126,24 +129,26 @@ async function rute() {
       if (del[0] === 'registrer') return visRegistrer(knytt ? 'eier' : params.get('som'));
       return visLoggInn(knytt);
     }
-    if (knytt) return knyttBat(knytt);
-    if (del[0] === 'logginn' || del[0] === 'registrer') { history.replaceState(null, '', location.pathname + location.search + '#/'); return rute(); }
-    if (del[0] === 'opprett-verksted') return visOpprettVerksted();
-    if (del[0] === 'mine' && del[1]) return visEierBat(del[1]);
-    if (del[0] === 'mine') return visMine();
+    if (knytt) return await knyttBat(knytt);
+    if (del[0] === 'logginn' || del[0] === 'registrer') { history.replaceState(null, '', location.pathname + location.search + '#/'); return await rute(); }
+    if (del[0] === 'opprett-verksted') return await visOpprettVerksted();
+    if (del[0] === 'mine' && del[1]) return await visEierBat(del[1]);
+    if (del[0] === 'mine') return await visMine();
     if (S.verksted) {
-      if (del[0] === 'bat' && del[1] && del[2] === 'qr') return visQr(del[1]);
-      if (del[0] === 'bat' && del[1]) return visBat(del[1]);
-      if (del[0] === 'importer') return visImport();
-      if (del[0] === 'ny-bat') return visNyBat();
-      if (del[0] === 'neste') return visNeste();
-      if (del[0] === 'innstillinger') return visInnstillinger();
-      return visBaater();
+      if (del[0] === 'bat' && del[1] && del[2] === 'qr') return await visQr(del[1]);
+      if (del[0] === 'bat' && del[1]) return await visBat(del[1]);
+      if (del[0] === 'importer') return await visImport();
+      if (del[0] === 'ny-bat') return await visNyBat();
+      if (del[0] === 'neste') return await visNeste();
+      if (del[0] === 'innstillinger') return await visInnstillinger();
+      return await visBaater();
     }
-    if (S.bruker.user_metadata?.rolle === 'verksted') return visOpprettVerksted();
-    return visMine();
+    if (S.bruker.user_metadata?.rolle === 'verksted') return await visOpprettVerksted();
+    return await visMine();
   } catch (e) {
-    vis(`<div class="kort smal"><div class="melding feil">${esc(feiltekst(e))}</div><a class="knapp lys" href="#/">Til forsiden</a></div>`);
+    if (nr !== ruteNr) return; // brukeren har gått videre til en annen side
+    vis(`<div class="kort smal"><div class="melding feil">${esc(feiltekst(e))}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="knapp mork" type="button" id="provigjen">Prøv igjen</button><a class="knapp lys" href="#/">Til forsiden</a></div></div>`);
+    document.getElementById('provigjen').onclick = rute;
   }
 }
 
@@ -213,7 +218,7 @@ function visRegistrer(som) {
     if (pw.length < 8) return melding(m, 'Passordet må ha minst 8 tegn.');
     lagreKnapp(f, 'Oppretter …');
     try {
-      const d = await sjekk(await sb.auth.signUp({ email: epost, password: pw, options: { data: { name: navn, app: 'batlogg', rolle: r } } }));
+      const d = await sjekk(await sb.auth.signUp({ email: epost, password: pw, options: { emailRedirectTo: location.origin + location.pathname + (knytt ? '?knytt=' + encodeURIComponent(knytt) : ''), data: { name: navn, app: 'batlogg', rolle: r } } }));
       if (!d.session) { lagreKnapp(f); return melding(m, 'Kontoen er laget. Sjekk e-posten din for å bekrefte, og logg så inn.', 'ok'); }
       await lastBruker();
       if (knytt) return knyttBat(knytt);
@@ -608,12 +613,28 @@ function endreJobb(j, ferdig) {
 }
 
 // ---------- verksted: eksport til Excel ----------
+// Databasen gir et begrenset antall rader per kall. Hent videre til det ikke kommer flere, så ingenting mangler i filen.
+async function hentAlle(sporring) {
+  const ut = [];
+  for (;;) {
+    const res = await sporring().range(ut.length, ut.length + 999);
+    if (res.error?.code === 'PGRST103') return ut; // forbi siste rad
+    const del = await sjekk(res);
+    if (!del.length) return ut;
+    ut.push(...del);
+  }
+}
 async function eksporter(knapp) {
   const t = knapp.textContent; knapp.disabled = true; knapp.textContent = 'Lager fil …';
   try {
-    const baater = await sjekk(await sb.from('bl_bat').select('id, navn, aar, motor, reg_nr, skrognr, eier_navn, eier_epost, eier_telefon, neste_service_dato, neste_service_hva, del_token').eq('verksted_id', S.verksted.id).order('navn'));
+    const baater = await hentAlle(() => sb.from('bl_bat').select('id, navn, aar, motor, reg_nr, skrognr, eier_navn, eier_epost, eier_telefon, neste_service_dato, neste_service_hva, del_token').eq('verksted_id', S.verksted.id).order('navn').order('id'));
     const navn = Object.fromEntries(baater.map((b) => [b.id, b.navn]));
-    const jobber = baater.length ? await sjekk(await sb.from('bl_jobb').select('bat_id, dato, tittel, motortimer, beskrivelse, kilde, verksted_id').in('bat_id', baater.map((b) => b.id)).order('dato', { ascending: false })) : [];
+    const jobber = [];
+    for (let i = 0; i < baater.length; i += 100) { // 100 båter om gangen, ellers blir adressen i kallet for lang
+      const ider = baater.slice(i, i + 100).map((b) => b.id);
+      jobber.push(...await hentAlle(() => sb.from('bl_jobb').select('bat_id, dato, tittel, motortimer, beskrivelse, kilde, verksted_id').in('bat_id', ider).order('dato', { ascending: false }).order('id')));
+    }
+    jobber.sort((a, b) => (b.dato || '').localeCompare(a.dato || ''));
     const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
     const bok = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(bok, XLSX.utils.aoa_to_sheet([
