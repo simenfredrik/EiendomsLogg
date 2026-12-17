@@ -409,7 +409,6 @@ async function visBat(id) {
   const token = await sjekk(await sb.rpc('bl_hent_lenke', { p_bat: id }));
   const lenke = lenkeTil(token);
   const kanSletteBat = !b.eier_user_id && !jobber.some((j) => j.kilde === 'verksted' && !innen24t(j));
-  const valgte = new Set();
   // Foreslå neste service om 12 mnd når båten ikke har en kommende dato fra før.
   let nesteValg = b.neste_service_dato && dagerTil(b.neste_service_dato) >= 0 ? '' : '12';
   const nesteStandard = nesteValg;
@@ -489,10 +488,16 @@ async function visBat(id) {
 
   // registrer jobb
   const jf = document.getElementById('jf'), jm = document.getElementById('jm'), tittel = jf.elements.tittel;
-  document.querySelectorAll('#chips .chip').forEach((c) => c.onclick = () => {
-    const t = c.dataset.t; if (valgte.has(t)) valgte.delete(t); else valgte.add(t);
-    c.setAttribute('aria-pressed', valgte.has(t)); tittel.value = [...valgte].join(' + ');
+  // Knappene legger til eller fjerner sin egen tekst, og lar det som er skrevet selv stå.
+  const chips = document.querySelectorAll('#chips .chip');
+  const deler = () => tittel.value.split(' + ').map((x) => x.trim()).filter(Boolean);
+  const merkChips = () => { const d = deler(); chips.forEach((c) => c.setAttribute('aria-pressed', d.includes(c.dataset.t))); };
+  chips.forEach((c) => c.onclick = () => {
+    const t = c.dataset.t, d = deler();
+    tittel.value = (d.includes(t) ? d.filter((x) => x !== t) : [...d, t]).join(' + ');
+    merkChips();
   });
+  tittel.addEventListener('input', merkChips);
   timerVarsel(jobber, jf.elements.dato, jf.elements.motortimer, document.getElementById('jhv'));
   const nhj = document.getElementById('nhj');
   const visNesteValg = () => {
