@@ -667,13 +667,20 @@ async function visNeste() {
   };
   const adresser = [...new Set(snart.map((b) => (b.eier_epost || '').trim()).filter(Boolean))];
   const fellesTekst = `Hei,\n\nDet nærmer seg service på båten din. Svar på denne e-posten eller ring oss, så setter vi av tid før sesongen.\n\nHilsen\n${S.verksted.navn}${S.verksted.telefon ? '\n' + S.verksted.telefon : ''}`;
+  // Lange e-postlenker åpnes ikke (Chrome på Windows stopper ved ca. 2000 tegn). Del mottakerne på flere e-poster ved behov.
+  const fellesLenke = (til) => 'mailto:?bcc=' + til.map(encodeURIComponent).join(',') + '&subject=' + encodeURIComponent('Snart tid for service') + '&body=' + encodeURIComponent(fellesTekst);
+  const puljer = [];
+  for (const a of adresser) {
+    const siste = puljer[puljer.length - 1];
+    if (siste && fellesLenke([...siste, a]).length <= 1900) siste.push(a); else puljer.push([a]);
+  }
   const alle = adresser.length ? `<div class="kort" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-      <span><strong>Alle på én gang</strong><br><span class="meta">${adresser.length} ${adresser.length === 1 ? 'kunde' : 'kunder'} med e-post. Mottakerne ser ikke hverandre (blindkopi).</span></span>
-      <span style="display:flex;flex-wrap:wrap;gap:8px"><a class="knapp primar liten" id="tilalle" href="${esc('mailto:?bcc=' + adresser.map(encodeURIComponent).join(',') + '&subject=' + encodeURIComponent('Snart tid for service') + '&body=' + encodeURIComponent(fellesTekst))}">E-post til alle</a>
+      <span><strong>Alle på én gang</strong><br><span class="meta">${adresser.length} ${adresser.length === 1 ? 'kunde' : 'kunder'} med e-post. Mottakerne ser ikke hverandre (blindkopi).${puljer.length > 1 ? ` Delt i ${puljer.length} e-poster, fordi e-postprogrammet ikke tar imot alle på én gang. Send hver av dem.` : ''}</span></span>
+      <span style="display:flex;flex-wrap:wrap;gap:8px">${puljer.map((til, i) => `<a class="knapp primar liten" href="${esc(fellesLenke(til))}">${puljer.length > 1 ? `E-post ${i + 1} av ${puljer.length} (${til.length})` : 'E-post til alle'}</a>`).join('')}
       <button class="knapp lys liten" type="button" id="kopieralle">Kopier adressene</button></span></div>` : '';
   vis(`<div class="hode"><div><h1>Neste service</h1><p class="under">Send påminnelse til kunder som snart skal ha service.</p></div></div>
     ${alle}
-    <h2 style="margin:6px 0 12px">Innen 60 dager eller forfalt (${snart.length})</h2>
+    <h2 style="margin:${alle ? 24 : 6}px 0 12px">Innen 60 dager eller forfalt (${snart.length})</h2>
     <div class="liste">${snart.length ? snart.map(post).join('') : '<div class="kort tom">Ingen de neste 60 dagene.</div>'}</div>
     ${senere.length ? `<h2 style="margin:28px 0 12px">Senere (${senere.length})</h2><div class="liste">${senere.map(post).join('')}</div>` : ''}
     ${!baater.length ? '<p class="hjelp" style="margin-top:16px">Sett «Neste service» på båtene, så dukker de opp her.</p>' : ''}`);
@@ -888,7 +895,8 @@ async function visImport() {
 
   document.getElementById('les').onclick = () => vis2(lesTabell(document.getElementById('lim').value));
   document.getElementById('fil').onchange = async (ev) => {
-    const fil = ev.target.files[0]; if (!fil) return;
+    const felt = ev.target, fil = felt.files[0]; if (!fil) return;
+    document.getElementById('steg2').innerHTML = ''; // ikke la forrige fil stå klar til import hvis denne ikke kan leses
     try {
       if (/\.xlsx?$/i.test(fil.name)) {
         melding(m, 'Leser Excel-filen …', 'ok');
@@ -899,6 +907,7 @@ async function visImport() {
         vis2(rader);
       } else vis2(lesTabell(lesTekstfil(await fil.arrayBuffer())));
     } catch (e) { melding(m, 'Klarte ikke å lese filen. Prøv å lagre den som CSV, eller lim inn fra Excel.'); }
+    felt.value = ''; // ellers skjer ingenting når man retter filen og velger den på nytt
   };
 }
 
