@@ -164,7 +164,7 @@ input[type=text],input[type=tel]{box-sizing:border-box}
           <div style="margin-top: 8px; display: flex; gap: 8px"><button type="button" data-click="jobDown" aria-label="Lavere beløp" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">−</button><div style="flex: 1; height: 44px; border-radius: 10px; background: #F1EFE9; overflow: hidden"><div data-style="jobBar"></div></div><button type="button" data-click="jobUp" aria-label="Høyere beløp" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">+</button></div></div>
       </div>
     </div>
-    <div style="flex: 1 1 320px; min-width: 0; background: #0B1F2E; color: #FFFFFF; border-radius: 20px; padding: 32px">
+    <div style="flex: 1 1 320px; min-width: 0; background: #0B1F2E; color: #FFFFFF; border-radius: 20px; padding: 32px" aria-live="polite">
       <div style="font-size: 15px; color: #C2D0D8">Ekstra omsetning i året</div>
       <div style="margin-top: 6px; font-family: 'Inter Tight', sans-serif; font-size: clamp(40px, 6vw, 56px); font-weight: 800; letter-spacing: -0.03em"><span data-bind="totalLabel"></span></div>
       <div style="margin-top: 8px; font-size: 15px; color: #C2D0D8"><span data-bind="extraLabel"></span></div>
@@ -455,6 +455,9 @@ const templates = {
 const clickKey = { boats: 'pick', jobs: 'toggle' };
 
 function render() {
+  // Knappene i «Prøv selv» tegnes på nytt ved hvert trykk. Husk hvilken som hadde fokus, så tastaturbrukere ikke mister plassen.
+  const aktiv = document.activeElement, aktivListe = aktiv && aktiv.parentElement && aktiv.parentElement.dataset.list;
+  const aktivNr = aktivListe ? [...aktiv.parentElement.children].indexOf(aktiv) : -1;
   vals = comp.renderVals();
   document.querySelectorAll('[data-bind]').forEach((el) => { el.textContent = vals[el.dataset.bind] ?? ''; });
   document.querySelectorAll('[data-style]').forEach((el) => { el.setAttribute('style', vals[el.dataset.style] || ''); });
@@ -464,6 +467,7 @@ function render() {
     el.innerHTML = items.map(templates[name]).join('');
     const key = clickKey[name];
     if (key) [...el.children].forEach((child, i) => child.addEventListener('click', () => items[i][key]()));
+    if (name === aktivListe && el.children[aktivNr]) el.children[aktivNr].focus({ preventScroll: true });
   });
 }
 
