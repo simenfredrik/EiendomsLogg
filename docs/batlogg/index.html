@@ -418,7 +418,7 @@ class Component extends DCLogic {
     const n = st.picked.length;
     const save = () => {
       if (!n) return;
-      const entry = { title: st.picked.join(' + '), date: '15.03.2026 · 412 motortimer', isNew: true };
+      const entry = { title: st.picked.join(' + '), date: new Date().toLocaleDateString('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Oslo' }) + ' · 412 motortimer', isNew: true };
       const old = (st.logs[st.boat] || []).map((e) => ({ ...e, isNew: false }));
       this.setState({ logs: { ...st.logs, [st.boat]: [entry].concat(old) }, picked: [], flash: true,
         flashText: n === 1 ? 'Ny jobb registrert på båten din.' : n + ' nye jobber registrert på båten din.' });
