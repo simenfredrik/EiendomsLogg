@@ -171,8 +171,11 @@ else {
     document.querySelectorAll('[data-demo]').forEach((k) => k.onclick = () => { document.getElementById('demosvar').textContent = k.dataset.demo; });
     document.getElementById('annonse').onclick = async (ev) => {
       const sist = j.length ? j[0] : null;
+      // Motortimer fra nyeste oppføring som har dem. Utelates hvis tallet er flagget som «stemmer ikke».
+      const medTimer = j.filter((x) => x.motortimer != null).sort((a, b) => String(b.dato).localeCompare(String(a.dato)))[0];
+      const timer = medTimer && !avvik.has(medTimer) ? `Motortimer: ${medTimer.motortimer} t per ${dato(medTimer.dato)} (${medTimer.kilde === 'eier' ? 'oppgitt av eier' : 'ført av verksted'}).` : '';
       const tekst = [`Servicehistorikk i Båtlogg: ${j.length} ${j.length === 1 ? 'oppføring' : 'oppføringer'}${fraVerksted ? `, ${fraVerksted} ført av verksted` : ''}${v && v.verifisert && verifiserte ? ` (${v.brreg_navn}, verifisert i Brønnøysundregistrene)` : ''}.`,
-        sist ? `Siste: ${sist.tittel} (${dato(sist.dato)}).` : '', `Se hele serviceheftet: ${location.href}`].filter(Boolean).join('\n');
+        sist ? `Siste: ${sist.tittel} (${dato(sist.dato)}).` : '', timer, `Se hele serviceheftet: ${location.href}`].filter(Boolean).join('\n');
       try { await navigator.clipboard.writeText(tekst); ev.target.textContent = 'Tekst kopiert'; } catch { prompt('Kopier teksten:', tekst); }
     };
     document.getElementById('del').onclick = async (ev) => {
