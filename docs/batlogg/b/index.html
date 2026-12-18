@@ -56,9 +56,15 @@
 })();
 </script>
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { tillitLinje, versjonerHtml, motortimeAvvik, orgnrVis } from '../tillit.js?v=1';
-const sb = createClient('https://kvbnmdjrdgeqfaagmjgt.supabase.co', 'sb_publishable_MNuDMBcXuYAa1PmpYKcMHg_s_timlb3', { auth: { persistSession: false } });
+// Supabase lastes bare når et ekte hefte skal hentes. Eksempelet og «ufullstendig lenke» trenger det ikke.
+async function hentHefte(token) {
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const sb = createClient('https://kvbnmdjrdgeqfaagmjgt.supabase.co', 'sb_publishable_MNuDMBcXuYAa1PmpYKcMHg_s_timlb3', { auth: { persistSession: false } });
+    return await sb.rpc('bl_servicehefte', { p_token: token });
+  } catch (e) { return { data: null, error: e }; }
+}
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dato = (d) => d ? new Date(d + (String(d).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
@@ -99,7 +105,7 @@ function ikkeHentet() { app.innerHTML = '<div class="kort smal tom"><h2>Får ikk
 
 if (!token && !demo) feil('Lenken er ufullstendig. Kopier hele lenken fra e-posten eller meldingen.');
 else {
-  const { data, error } = demo ? { data: DEMO, error: null } : await sb.rpc('bl_servicehefte', { p_token: token });
+  const { data, error } = demo ? { data: DEMO, error: null } : await hentHefte(token);
   if (error) ikkeHentet();
   else if (!data) feil('Lenken er ugyldig eller er byttet ut. Be verkstedet om en ny.');
   else {
