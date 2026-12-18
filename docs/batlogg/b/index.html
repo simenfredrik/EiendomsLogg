@@ -75,8 +75,10 @@ const token = ((qs.get('t') || '').match(/[0-9a-f]{32}/) || [])[0];
 const demo = qs.has('demo');
 
 // Eksempeldata for salgssiden (?demo). Ingen ekte kunder.
+// Neste service er alltid kommende 10. april, så eksempelet ikke viser «datoen er passert» når våren kommer.
+const demoNesteService = (Number(idag.slice(0, 4)) + (idag.slice(5) > '04-10' ? 1 : 0)) + '-04-10';
 const DEMO = {
-  bat: { navn: 'Askeladden C61 Cabin', aar: 2016, motor: 'Suzuki DF150', reg_nr: 'ABC 123', skrognr: 'NO-ASK61123A616', neste_service_dato: '2027-04-10', neste_service_hva: 'Årsservice før sjøsetting', har_eier: true },
+  bat: { navn: 'Askeladden C61 Cabin', aar: 2016, motor: 'Suzuki DF150', reg_nr: 'ABC 123', skrognr: 'NO-ASK61123A616', neste_service_dato: demoNesteService, neste_service_hva: 'Årsservice før sjøsetting', har_eier: true },
   verksted: { navn: 'Fjordbyen Båtservice', telefon: '33 00 00 00', epost: 'post@eksempel.no', adresse: 'Havnegata 1, 3000 Eksempelby', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS', naering: 'Reparasjon og vedlikehold av skip og båter' },
   jobber: [
     { dato: '2026-10-14', tittel: 'Vinteropplag + vinterkonservering', beskrivelse: 'Motor konservert, drivstoff stabilisert, batteri tatt inn på vedlikeholdslading.', motortimer: 412, kilde: 'verksted', verksted_navn: 'Fjordbyen Båtservice', opprettet: '2026-10-14T13:20:00Z', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS' },
