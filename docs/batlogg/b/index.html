@@ -56,7 +56,7 @@
 })();
 </script>
 <script type="module">
-import { tillitLinje, versjonerHtml, motortimeAvvik, orgnrVis } from '../tillit.js?v=1';
+import { tillitLinje, versjonerHtml, motortimeAvvik, orgnrVis, dagerEtter } from '../tillit.js?v=1';
 // Supabase lastes bare når et ekte hefte skal hentes. Eksempelet og «ufullstendig lenke» trenger det ikke.
 async function hentHefte(token) {
   try {
@@ -91,11 +91,13 @@ const DEMO = {
 const BAAT_NAERING = /båt|skip|marin|havn|fritidsbåt/i;
 
 // Forklaring som bare viser merkene som faktisk står i heftet.
-function forklaring(j) {
+function forklaring(j, avvik) {
   const linjer = [];
   if (j.some((x) => x.kilde === 'verksted' && x.verifisert)) linjer.push('<li><span class="merke teal">✓ Utført av …</span> er ført av et verksted med org.nr bekreftet i Brønnøysundregistrene. Bare verkstedet kan føre og rette disse.</li>');
   if (j.some((x) => x.kilde === 'verksted' && !x.verifisert)) linjer.push('<li><span class="merke oransje">ikke verifisert</span> betyr at verkstedet ikke har bekreftet org.nr.</li>');
   if (j.some((x) => x.kilde === 'eier')) linjer.push('<li><span class="merke gra">Oppgitt av eier</span> er lagt inn av båteieren selv, ikke av et verksted.</li>');
+  if (j.some((x) => dagerEtter(x) > 14)) linjer.push('<li><span class="merke oransje">Ført i etterkant</span> betyr at oppføringen ble ført inn mer enn 14 dager etter datoen jobben står med.</li>');
+  if (avvik.size) linjer.push('<li><span class="merke rod">Motortimer stemmer ikke</span> betyr at motortimene er lavere enn i en tidligere oppføring. Det bør sjekkes med den som førte oppføringen.</li>');
   if (j.some((x) => x.endret)) linjer.push('<li>«Rettet» betyr at verkstedet har endret oppføringen. Den opprinnelige teksten kan åpnes.</li>');
   linjer.push('<li>«Ført inn» viser når oppføringen ble registrert. Verkstedsoppføringer kan ikke slettes etter 24 timer.</li>');
   return linjer.join('');
@@ -151,7 +153,7 @@ else {
           </div></div>`).join('') : '<p class="tom">Ingen oppføringer ennå.</p>'}</div>
         <div class="kort" style="margin-top:18px;background:var(--bg);font-size:14px">
           <h3 style="font-size:16px">Slik leser du serviceheftet</h3>
-          <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">${forklaring(j)}</ul></div>
+          <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">${forklaring(j, avvik)}</ul></div>
         ${v ? `<div class="kort" style="margin-top:16px;background:var(--bg)"><h3>${esc(v.navn)}</h3>${v.verifisert ? `<p class="meta" style="margin:4px 0 0;color:var(--teal)">✓ ${BAAT_NAERING.test(v.naering || '') ? 'Verifisert båtverksted' : 'Verifisert bedrift'}: ${esc(v.brreg_navn)} · org.nr ${esc(orgnrVis(v.orgnr))}${v.naering ? ' · ' + esc(v.naering) : ''}</p>` : '<p class="meta" style="margin:4px 0 0">Ikke verifisert i Brønnøysundregistrene</p>'}<p style="margin:6px 0 0;font-size:15px">${[v.adresse && esc(v.adresse), v.telefon && (demo ? esc(v.telefon) : `<a href="tel:${esc(v.telefon.replace(/\s/g, ''))}">${esc(v.telefon)}</a>`), v.epost && (demo ? esc(v.epost) : `<a href="mailto:${esc(v.epost)}">${esc(v.epost)}</a>`)].filter(Boolean).join(' · ')}</p></div>` : ''}
         <div class="ikke-utskrift" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">
           <button class="knapp mork" type="button" onclick="window.print()">Skriv ut / lagre som PDF</button>
