@@ -68,6 +68,8 @@ async function hentHefte(token) {
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dato = (d) => d ? new Date(d + (String(d).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+// Dagens dato i norsk tid (ÅÅÅÅ-MM-DD), for å se om neste service er passert.
+const idag = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Oslo' });
 const qs = new URLSearchParams(location.search);
 const token = ((qs.get('t') || '').match(/[0-9a-f]{32}/) || [])[0];
 const demo = qs.has('demo');
@@ -132,7 +134,7 @@ else {
           <div><b>${verifiserte}${fraVerksted > verifiserte ? '<small style="font-size:14px"> / ' + fraVerksted + '</small>' : ''}</b><span>fra verifisert verksted</span></div>
           <div><b>${aar || '–'}</b><span>historikk siden</span></div>
         </div>
-        ${b.neste_service_dato ? `<div class="melding ok" style="margin-top:14px"><strong>Neste service:</strong> ${esc(b.neste_service_hva || 'Service')} – ${dato(b.neste_service_dato)}</div>` : ''}
+        ${b.neste_service_dato ? `<div class="melding ok" style="margin-top:14px"><strong>Neste service:</strong> ${esc(b.neste_service_hva || 'Service')} – ${dato(b.neste_service_dato)}${String(b.neste_service_dato).slice(0, 10) < idag ? ' <strong>(datoen er passert)</strong>' : ''}</div>` : ''}
         ${demo ? `<div class="ikke-utskrift" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
           <button class="knapp primar" style="white-space:normal;max-width:100%" type="button" data-demo="I et ekte servicehefte åpner knappen en ferdig utfylt e-post til verkstedet, med båtens navn, reg.nr. og lenke til heftet.">Bestill service hos ${esc(v.navn)}</button>
           <button class="knapp lys" type="button" data-demo="I et ekte servicehefte ringer knappen verkstedet.">Ring ${esc(v.telefon)}</button>
@@ -170,7 +172,9 @@ else {
       try { await navigator.clipboard.writeText(tekst); ev.target.textContent = 'Tekst kopiert'; } catch { prompt('Kopier teksten:', tekst); }
     };
     document.getElementById('del').onclick = async (ev) => {
-      try { if (navigator.share) await navigator.share({ title: 'Servicehefte – ' + b.navn, url: location.href }); else { await navigator.clipboard.writeText(location.href); ev.target.textContent = 'Lenke kopiert'; } } catch {}
+      // Deling avbrutt av brukeren: ingenting. Deling eller kopiering feilet ellers: vis lenken så den kan kopieres for hånd.
+      try { if (navigator.share) await navigator.share({ title: 'Servicehefte – ' + b.navn, url: location.href }); else { await navigator.clipboard.writeText(location.href); ev.target.textContent = 'Lenke kopiert'; } }
+      catch (e) { if (!e || e.name !== 'AbortError') prompt('Kopier lenken:', location.href); }
     };
   }
 }
