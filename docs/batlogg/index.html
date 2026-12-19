@@ -379,12 +379,15 @@ class DCLogic {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    // Eksempelhistorikken følger siste vårsesong (fra april), så den ikke blir gammel.
+    const [aar, mnd] = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Oslo' }).split('-').map(Number);
+    const S = mnd >= 4 ? aar : aar - 1;
     this.state = {
       sent: false, boatsN: 150, share: 5, job: 4000, boat: 'a', picked: [], flash: false, flashText: '',
       logs: {
-        a: [{ title: 'Vinteropplag inne', date: 'Okt. 2025 – mars 2026' }, { title: 'Bunnstoff og anoder', date: '04.04.2025' }, { title: 'Årsservice motor', date: '18.03.2025' }],
-        b: [{ title: 'Ny impeller', date: '08.03.2026' }, { title: 'Årsservice motor', date: '11.03.2025' }],
-        c: [{ title: 'Nye anoder', date: '02.03.2026' }]
+        a: [{ title: 'Vinteropplag inne', date: 'Okt. ' + (S - 1) + ' – mars ' + S }, { title: 'Bunnstoff og anoder', date: '04.04.' + (S - 1) }, { title: 'Årsservice motor', date: '18.03.' + (S - 1) }],
+        b: [{ title: 'Ny impeller', date: '08.03.' + S }, { title: 'Årsservice motor', date: '11.03.' + (S - 1) }],
+        c: [{ title: 'Nye anoder', date: '02.03.' + S }]
       }
     };
   }
