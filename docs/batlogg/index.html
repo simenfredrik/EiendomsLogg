@@ -156,11 +156,11 @@ input[type=text],input[type=tel]{box-sizing:border-box}
       <h2 style="margin: 12px 0 0; font-family: 'Inter Tight', sans-serif; font-size: clamp(26px, 3.8vw, 34px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">Hva er det verdt om noen flere kunder kommer tilbake?</h2>
       <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #4A5B67">Juster tallene til deres verksted. Tallene som står der nå er bare et utgangspunkt.</p>
       <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 18px">
-        <div><div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 600"><span>Båter dere servicerer i året</span><span style="color: #0E6B70"><span data-bind="boatsLabel"></span></span></div>
+        <div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600"><span>Båter dere servicerer i året</span><span style="color: #0E6B70; white-space: nowrap"><span data-bind="boatsLabel"></span></span></div>
           <div style="margin-top: 8px; display: flex; gap: 8px"><button type="button" data-click="boatsDown" aria-label="Færre båter" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">−</button><div style="flex: 1; height: 44px; border-radius: 10px; background: #F1EFE9; overflow: hidden"><div data-style="boatsBar"></div></div><button type="button" data-click="boatsUp" aria-label="Flere båter" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">+</button></div></div>
-        <div><div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 600"><span>Ekstra båter som kommer tilbake</span><span style="color: #0E6B70"><span data-bind="shareLabel"></span></span></div>
+        <div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600"><span>Andel ekstra som kommer tilbake</span><span style="color: #0E6B70; white-space: nowrap"><span data-bind="shareLabel"></span></span></div>
           <div style="margin-top: 8px; display: flex; gap: 8px"><button type="button" data-click="shareDown" aria-label="Lavere andel" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">−</button><div style="flex: 1; height: 44px; border-radius: 10px; background: #F1EFE9; overflow: hidden"><div data-style="shareBar"></div></div><button type="button" data-click="shareUp" aria-label="Høyere andel" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">+</button></div></div>
-        <div><div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 600"><span>Snittbeløp per servicejobb</span><span style="color: #0E6B70"><span data-bind="jobLabel"></span></span></div>
+        <div><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600"><span>Snittbeløp per servicejobb</span><span style="color: #0E6B70; white-space: nowrap"><span data-bind="jobLabel"></span></span></div>
           <div style="margin-top: 8px; display: flex; gap: 8px"><button type="button" data-click="jobDown" aria-label="Lavere beløp" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">−</button><div style="flex: 1; height: 44px; border-radius: 10px; background: #F1EFE9; overflow: hidden"><div data-style="jobBar"></div></div><button type="button" data-click="jobUp" aria-label="Høyere beløp" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #C9C5BA; background: #FFFFFF; font-size: 20px; cursor: pointer; color: #0B1F2E">+</button></div></div>
       </div>
     </div>
@@ -415,7 +415,7 @@ class Component extends DCLogic {
           (on ? 'background: #9FCBCC; color: #0B1F2E; border: 1px solid #9FCBCC' : 'background: transparent; color: #E6EEF2; border: 1px solid #36506A') };
     });
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-    const kr = (x) => x.toLocaleString('nb-NO').replace(/,/g, ' ') + ' kr';
+    const kr = (x) => x.toLocaleString('nb-NO').replace(/,/g, ' ') + '\u00a0kr';
     const extra = Math.round(st.boatsN * st.share / 100);
     const bar = (p) => 'height: 100%; width: ' + Math.round(p * 100) + '%; background: #0E6B70; transition: width 200ms ease';
     const n = st.picked.length;
