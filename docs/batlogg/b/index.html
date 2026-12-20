@@ -27,7 +27,7 @@
 .tall b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--teal)}
 .tall span{font-size:13px;color:#2C3E4A}
 @media (max-width:480px){.tall b{font-size:20px}}
-.rkropp a[href^="tel:"]{white-space:nowrap}
+.rkropp a[href^="tel:"],.rkropp .tlf{white-space:nowrap}
 /* Nettlesere skriver vanligvis ikke ut bakgrunner: mørk tekst i toppen, og ikke del en oppføring mellom to sider. */
 @media print{
 .side{padding:0}
@@ -156,7 +156,7 @@ else {
         <div class="kort" style="margin-top:18px;background:var(--bg);font-size:14px">
           <h3 style="font-size:16px">Slik leser du serviceheftet</h3>
           <ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">${forklaring(j, avvik)}</ul></div>
-        ${v ? `<div class="kort" style="margin-top:16px;background:var(--bg)"><h3>${esc(v.navn)}</h3>${v.verifisert ? `<p class="meta" style="margin:4px 0 0;color:var(--teal)">✓ ${BAAT_NAERING.test(v.naering || '') ? 'Verifisert båtverksted' : 'Verifisert bedrift'}: ${esc(v.brreg_navn)} · org.nr ${esc(orgnrVis(v.orgnr))}${v.naering ? ' · ' + esc(v.naering) : ''}</p>` : '<p class="meta" style="margin:4px 0 0">Ikke verifisert i Brønnøysundregistrene</p>'}<p style="margin:6px 0 0;font-size:15px">${[v.adresse && esc(v.adresse), v.telefon && (demo ? esc(v.telefon) : `<a href="tel:${esc(v.telefon.replace(/\s/g, ''))}">${esc(v.telefon)}</a>`), v.epost && (demo ? esc(v.epost) : `<a href="mailto:${esc(v.epost)}">${esc(v.epost)}</a>`)].filter(Boolean).join(' · ')}</p></div>` : ''}
+        ${v ? `<div class="kort" style="margin-top:16px;background:var(--bg)"><h3>${esc(v.navn)}</h3>${v.verifisert ? `<p class="meta" style="margin:4px 0 0;color:var(--teal)">✓ ${BAAT_NAERING.test(v.naering || '') ? 'Verifisert båtverksted' : 'Verifisert bedrift'}: ${esc(v.brreg_navn)} · org.nr ${esc(orgnrVis(v.orgnr))}${v.naering ? ' · ' + esc(v.naering) : ''}</p>` : '<p class="meta" style="margin:4px 0 0">Ikke verifisert i Brønnøysundregistrene</p>'}<p style="margin:6px 0 0;font-size:15px;overflow-wrap:anywhere">${[v.adresse && esc(v.adresse), v.telefon && (demo ? `<span class="tlf">${esc(v.telefon)}</span>` : `<a href="tel:${esc(v.telefon.replace(/\s/g, ''))}">${esc(v.telefon)}</a>`), v.epost && (demo ? esc(v.epost) : `<a href="mailto:${esc(v.epost)}">${esc(v.epost)}</a>`)].filter(Boolean).join(' · ')}</p></div>` : ''}
         <div class="ikke-utskrift" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:20px">
           <button class="knapp mork" type="button" onclick="window.print()">Skriv ut / lagre som PDF</button>
           <button class="knapp lys" type="button" id="del">Del lenke</button>
