@@ -90,6 +90,14 @@ const DEMO = {
     { dato: '2024-04-15', tittel: 'Årsservice motor', motortimer: 168, kilde: 'verksted', verksted_navn: 'Fjordbyen Båtservice', opprettet: '2024-04-15T10:12:00Z', verifisert: true, orgnr: '999999999', brreg_navn: 'FJORDBYEN BÅTSERVICE AS' }
   ]
 };
+// Historikken følger neste service: årene flyttes fram når den byttes til neste vår, og oppføringer som ennå
+// ikke kan være ført, utelates. Ellers ville eksempelet fra sommeren 2027 hoppet over en hel sesong.
+const demoSkift = Number(demoNesteService.slice(0, 4)) - 2027;
+if (demoSkift > 0) {
+  const flytt = (o) => { for (const k of ['dato', 'opprettet', 'endret', 'gjeldende_fra', 'erstattet']) if (o[k]) o[k] = (Number(o[k].slice(0, 4)) + demoSkift) + o[k].slice(4); };
+  DEMO.jobber.forEach((j) => { flytt(j); (j.versjoner || []).forEach(flytt); });
+  DEMO.jobber = DEMO.jobber.filter((j) => j.opprettet.slice(0, 10) <= idag);
+}
 const BAAT_NAERING = /båt|skip|marin|havn|fritidsbåt/i;
 
 // Forklaring som bare viser merkene som faktisk står i heftet.
