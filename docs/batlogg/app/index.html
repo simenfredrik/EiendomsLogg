@@ -638,7 +638,7 @@ function endreJobb(j, ferdig) {
     <form class="kort" id="f" novalidate style="max-width:640px"><p id="m" class="melding" hidden></p>
       <div class="felt"><label for="t">Hva er gjort</label><input id="t" name="tittel" maxlength="200" value="${esc(j.tittel)}" required></div>
       <div class="rad"><div class="felt"><label for="d">Dato</label><input id="d" name="dato" type="date" value="${esc(j.dato)}" max="${idag()}"></div>
-      <div class="felt"><label for="h">Motortimer</label><input id="h" name="motortimer" type="number" min="0" max="100000" value="${esc(j.motortimer)}"></div></div>
+      <div class="felt"><label for="h">Motortimer</label><input id="h" name="motortimer" type="number" min="0" max="100000" inputmode="numeric" value="${esc(j.motortimer)}"></div></div>
       <div class="felt"><label for="b">Detaljer</label><textarea id="b" name="beskrivelse" maxlength="2000">${esc(j.beskrivelse)}</textarea></div>
       <div style="display:flex;gap:8px"><button class="knapp primar" type="submit">Lagre</button><button class="knapp lys" type="button" id="avbryt">Avbryt</button></div></form>`);
   const f = document.getElementById('f'), m = document.getElementById('m');
@@ -739,7 +739,7 @@ async function visInnstillinger() {
   <div class="to-kol"><form class="kort" id="f" novalidate><h2>Opplysninger</h2><p class="hjelp" style="margin:4px 0 14px">Vises for kundene i serviceheftet.</p>
     <p id="m" class="melding" hidden></p>
     <div class="felt"><label for="vn">Navn</label><input id="vn" name="navn" maxlength="200" value="${esc(v.navn)}" ${admin ? '' : 'disabled'}></div>
-    <div class="rad"><div class="felt"><label for="vt">Telefon</label><input id="vt" name="telefon" maxlength="40" value="${esc(v.telefon)}" ${admin ? '' : 'disabled'}></div>
+    <div class="rad"><div class="felt"><label for="vt">Telefon</label><input id="vt" name="telefon" type="tel" maxlength="40" autocomplete="tel" value="${esc(v.telefon)}" ${admin ? '' : 'disabled'}></div>
     <div class="felt"><label for="ve">E-post</label><input id="ve" name="epost" type="email" maxlength="200" value="${esc(v.epost)}" ${admin ? '' : 'disabled'}></div></div>
     <div class="felt"><label for="va">Adresse</label><input id="va" name="adresse" maxlength="300" value="${esc(v.adresse)}" ${admin ? '' : 'disabled'}></div>
     ${admin ? '<button class="knapp primar" type="submit">Lagre</button>' : '<p class="hjelp">Bare administrator kan endre opplysningene.</p>'}</form>
@@ -1015,7 +1015,7 @@ async function visEierBat(id) {
       <p id="em" class="melding" hidden></p>
       <div class="felt"><label for="et">Hva er gjort</label><input id="et" name="tittel" maxlength="200" required></div>
       <div class="rad"><div class="felt"><label for="ed">Dato</label><input id="ed" name="dato" type="date" value="${idag()}" max="${idag()}"></div>
-      <div class="felt"><label for="eh">Motortimer</label><input id="eh" name="motortimer" type="number" min="0" max="100000"><div class="hjelp" id="ehv" hidden></div></div></div>
+      <div class="felt"><label for="eh">Motortimer</label><input id="eh" name="motortimer" type="number" min="0" max="100000" inputmode="numeric"><div class="hjelp" id="ehv" hidden></div></div></div>
       <div class="felt"><label for="eb">Detaljer</label><textarea id="eb" name="beskrivelse" maxlength="2000"></textarea></div>
       <button class="knapp primar liten" type="submit">Lagre</button></form>` : ''}
     <div class="kort"><h3>Båten</h3><div class="info-grid" style="margin-top:10px"><div><b>Reg.nr.</b>${esc(b.reg_nr || '–')}</div><div><b>Skrognr.</b>${esc(b.skrognr || '–')}</div></div></div>
