@@ -26,7 +26,7 @@
 .tall div{background:var(--teal-soft);border-radius:12px;padding:12px}
 .tall b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--teal)}
 .tall span{font-size:13px;color:#2C3E4A}
-@media (max-width:480px){.tall b{font-size:20px}}
+@media (max-width:480px){.tall{gap:8px}.tall div{padding:10px 8px}.tall b{font-size:20px}.tall span{font-size:12px}}
 .rkropp a[href^="tel:"],.rkropp .tlf{white-space:nowrap}
 /* Nettlesere skriver vanligvis ikke ut bakgrunner: mørk tekst i toppen, og ikke del en oppføring mellom to sider. */
 @media print{
@@ -138,11 +138,11 @@ else {
           ${v ? `<span class="meta">${esc(v.navn)}${v.verifisert ? ' ✓' : ''}</span>` : ''}
         </div>
         <h1 style="margin-top:8px;color:#fff">${esc(b.navn)}</h1>
-        <p class="meta" style="margin:4px 0 0">${[b.aar && 'Årsmodell ' + b.aar, b.motor, b.reg_nr && 'Reg.nr. ' + b.reg_nr, b.skrognr && 'Skrognr. ' + b.skrognr].filter(Boolean).map(esc).join(' · ')}</p>
+        <p class="meta" style="margin:4px 0 0">${[b.aar && 'Årsmodell ' + b.aar, b.motor, b.reg_nr && 'Reg.nr. ' + b.reg_nr, b.skrognr && 'Skrognr. ' + b.skrognr].filter(Boolean).map((t, i, a) => `<span style="display:inline-block">${esc(t)}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</p>
       </div>
       <div class="rkropp">
         <div class="tall">
-          <div><b>${j.length}</b><span>oppføringer</span></div>
+          <div><b>${j.length}</b><span>${j.length === 1 ? 'oppføring' : 'opp&shy;føringer'}</span></div>
           <div><b>${verifiserte}${fraVerksted > verifiserte ? '<small style="font-size:14px"> / ' + fraVerksted + '</small>' : ''}</b><span>fra verifisert verksted</span></div>
           <div><b>${aar || '–'}</b><span>historikk siden</span></div>
         </div>
