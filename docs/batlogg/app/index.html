@@ -382,8 +382,8 @@ function batSkjema(b = {}) {
     </div>
     <div class="rad">
       <div class="felt"><label for="bm">Motor</label><input id="bm" name="motor" maxlength="200" value="${esc(b.motor)}" placeholder="F.eks. Suzuki DF150"></div>
-      <div class="felt"><label for="br">Registreringsnummer</label><input id="br" name="reg_nr" maxlength="40" value="${esc(b.reg_nr)}"></div>
-      <div class="felt"><label for="bs">Skrognummer (HIN/CIN)</label><input id="bs" name="skrognr" maxlength="40" value="${esc(b.skrognr)}"></div>
+      <div class="felt"><label for="br">Registreringsnummer</label><input id="br" name="reg_nr" maxlength="40" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(b.reg_nr)}"></div>
+      <div class="felt"><label for="bs">Skrognummer (HIN/CIN)</label><input id="bs" name="skrognr" maxlength="40" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(b.skrognr)}"></div>
     </div>
     <h3 style="margin:8px 0 10px">Eier</h3>
     <div class="rad">
