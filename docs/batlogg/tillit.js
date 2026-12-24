@@ -47,7 +47,7 @@ export function versjonerHtml(j) {
   const v = j.versjoner || [];
   if (!v.length) return `<p class="meta" style="margin:6px 0 0">Rettet ${kort(j.endret)}</p>`;
   return `<details class="versjoner"><summary>Rettet ${kort(j.endret)} – se tidligere ${v.length === 1 ? 'versjon' : v.length + ' versjoner'}</summary>
-    ${v.slice().reverse().map((x) => `<div class="versjon"><div class="meta">Slik sto det fra ${kort(x.gjeldende_fra)} til ${kort(x.erstattet)}:</div>
+    ${v.slice().reverse().map((x) => `<div class="versjon"><div class="meta">${kort(x.gjeldende_fra) === kort(x.erstattet) ? `Slik sto det før rettingen ${kort(x.erstattet)}:` : `Slik sto det fra ${kort(x.gjeldende_fra)} til ${kort(x.erstattet)}:`}</div>
       <div><s>${esc(x.tittel)}</s> · ${kort(x.dato)}${x.motortimer != null ? ' · ' + esc(x.motortimer) + ' t' : ''}</div>
       ${x.beskrivelse ? `<div style="white-space:pre-line;color:var(--muted)">${esc(x.beskrivelse)}</div>` : ''}</div>`).join('')}
   </details>`;
