@@ -26,7 +26,7 @@
 .tall div{background:var(--teal-soft);border-radius:12px;padding:12px}
 .tall b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--teal)}
 .tall span{font-size:13px;color:#2C3E4A}
-@media (max-width:480px){.tall{gap:8px}.tall div{padding:10px 8px}.tall b{font-size:20px}.tall span{font-size:12px}}
+@media (max-width:480px){.oppf-topp{flex-direction:column;gap:2px!important}.tall{gap:8px}.tall div{padding:10px 8px}.tall b{font-size:20px}.tall span{font-size:12px}}
 .rkropp a[href^="tel:"],.rkropp .tlf{white-space:nowrap}
 /* Nettlesere skriver vanligvis ikke ut bakgrunner: mørk tekst i toppen, og ikke del en oppføring mellom to sider. */
 @media print{
@@ -157,7 +157,7 @@ else {
         <h2 style="margin:18px 0 6px">Historikk</h2>
         <div class="tidslinje">${j.length ? j.map((x) => `
           <div class="hendelse"><span class="prikk ${x.kilde === 'eier' ? 'eier' : ''}" aria-hidden="true"></span><div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:baseline"><strong>${esc(x.tittel)}</strong><span class="meta">${dato(x.dato)}${x.motortimer != null ? ' · ' + esc(x.motortimer) + ' t' : ''}</span></div>
+            <div class="oppf-topp" style="display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:baseline"><strong>${esc(x.tittel)}</strong><span class="meta">${dato(x.dato)}${x.motortimer != null ? ' · ' + esc(x.motortimer) + ' t' : ''}</span></div>
             ${x.beskrivelse ? `<p style="margin:4px 0 0;white-space:pre-line;font-size:15px;color:var(--muted)">${esc(x.beskrivelse)}</p>` : ''}
             <div class="tillit-rad">${tillitLinje(x, avvik)}</div>${versjonerHtml(x)}
           </div></div>`).join('') : '<p class="tom">Ingen oppføringer ennå.</p>'}</div>
