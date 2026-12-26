@@ -104,7 +104,8 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
 .qr-over{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
 .qr-skann{margin-top:6px;font-weight:600}
 .qr-verksted{margin-top:6px;color:var(--muted);font-size:12px}
-@media print{@page{size:A4;margin:10mm}.side{padding:0!important;max-width:none!important}.qr-ark{grid-template-columns:1fr 1fr;gap:5mm}.qr-merke{height:62mm;border-radius:0;padding:4mm}.qr-kode{width:42mm;height:42mm}}
+.qr-verksted .tlf{white-space:nowrap}
+@media print{@page{size:A4;margin:10mm}.side{padding:0!important;max-width:none!important}.qr-ark{grid-template-columns:1fr 1fr;gap:5mm}.qr-merke{height:62mm;border-radius:0;padding:5mm;gap:5mm}.qr-kode{width:42mm;height:42mm}}
 .kom-i-gang{margin-bottom:16px}
 .kom-i-gang ol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .kom-i-gang li{display:flex;gap:10px;font-size:15px}

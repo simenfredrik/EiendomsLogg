@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../felles.css?v=5">
+<link rel="stylesheet" href="../felles.css?v=6">
 </head>
 <body>
 <header class="topp">
@@ -804,7 +804,7 @@ async function visQr(id) {
     const merke = `<div class="qr-merke"><div class="qr-kode">${svg}</div><div class="qr-tekst">
       <span class="qr-over">Servicehefte</span><strong>${esc(b.navn)}</strong>${b.reg_nr ? `<span>${esc(b.reg_nr)}</span>` : ''}
       <span class="qr-skann">Skann for servicehistorikk</span>
-      <span class="qr-verksted">${esc(v.navn)}${v.verifisert ? ' ✓' : ''}${v.telefon ? '<br>' + esc(v.telefon) : ''}</span></div></div>`;
+      <span class="qr-verksted">${esc(v.navn)}${v.verifisert ? '&nbsp;✓' : ''}${v.telefon ? '<br><span class="tlf">' + esc(v.telefon) + '</span>' : ''}</span></div></div>`;
     document.getElementById('ark').innerHTML = merke.repeat(8);
   } catch (e) {
     document.getElementById('ark').innerHTML = `<div class="melding feil">Klarte ikke å lage QR-koden. Sjekk nettet og prøv igjen.</div>`;
