@@ -388,9 +388,9 @@ function batSkjema(b = {}) {
     </div>
     <h3 style="margin:8px 0 10px">Eier</h3>
     <div class="rad">
-      <div class="felt"><label for="en">Navn</label><input id="en" name="eier_navn" maxlength="200" value="${esc(b.eier_navn)}"></div>
-      <div class="felt"><label for="ee">E-post</label><input id="ee" name="eier_epost" type="email" maxlength="200" value="${esc(b.eier_epost)}"></div>
-      <div class="felt"><label for="et">Mobil</label><input id="et" name="eier_telefon" type="tel" maxlength="40" value="${esc(b.eier_telefon)}"></div>
+      <div class="felt"><label for="en">Navn</label><input id="en" name="eier_navn" maxlength="200" autocomplete="off" autocapitalize="words" value="${esc(b.eier_navn)}"></div>
+      <div class="felt"><label for="ee">E-post</label><input id="ee" name="eier_epost" type="email" maxlength="200" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(b.eier_epost)}"></div>
+      <div class="felt"><label for="et">Mobil</label><input id="et" name="eier_telefon" type="tel" maxlength="40" autocomplete="off" value="${esc(b.eier_telefon)}"></div>
     </div>`;
 }
 function aarFeil(f) {
