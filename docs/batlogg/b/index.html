@@ -55,6 +55,18 @@
   window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') treg(); }, true);
   setTimeout(treg, 15000);
 })();
+// Utskrift/PDF: vis tidligere versjoner av rettede oppføringer, så rettingen synes også på papir. Lukkes igjen etterpå.
+(function () {
+  var apnet = [];
+  window.addEventListener('beforeprint', function () {
+    apnet = [].slice.call(document.querySelectorAll('details.versjoner:not([open])'));
+    apnet.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    apnet.forEach(function (d) { d.open = false; });
+    apnet = [];
+  });
+})();
 </script>
 <script type="module">
 import { tillitLinje, versjonerHtml, motortimeAvvik, orgnrVis, dagerEtter } from '../tillit.js?v=2';
