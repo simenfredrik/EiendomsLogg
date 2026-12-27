@@ -33,6 +33,9 @@ input[type=text],input[type=tel]{box-sizing:border-box}
 @media (max-width:600px){.topp-rad{flex-wrap:nowrap!important;gap:10px!important}.topp-rad>a{font-size:19px!important;gap:8px!important}.meny{flex-wrap:nowrap!important;gap:12px!important;font-size:14px!important}.meny a{white-space:nowrap}.meny a:not(.knapp-liten){padding:12px 2px;margin:-12px -2px}.meny a.knapp-liten{padding:10px 11px!important}.kun-pc{display:none!important}.mock-tabell{min-width:0!important}.mock-rad{grid-template-columns:1.1fr 1.4fr 0.9fr!important}.mock-eier{display:none}}
 @media (max-width:374px){.meny{font-size:13px!important;gap:10px!important}.meny a.knapp-liten{padding:9px!important}}
 @media (max-width:345px){.meny a:not(.knapp-liten){display:none}}
+/* Nettbrett: unngå at tredje kort/steg står alene på egen rad */
+@media (min-width:640px) and (max-width:1000px){.fordel-kort{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fordel-kort>:nth-child(3){grid-column:1/-1}}
+@media (min-width:560px) and (max-width:900px){.steg-liste{grid-template-columns:1fr!important;max-width:620px}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -132,7 +135,7 @@ input[type=text],input[type=tel]{box-sizing:border-box}
 <section id="fordeler" style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 24px">
   <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0E6B70">Fordeler</p>
   <h2 style="margin: 12px 0 0; max-width: 720px; font-family: 'Inter Tight', sans-serif; font-size: clamp(30px, 5vw, 44px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em">Jobben dere allerede gjør, blir verdt mer for kunden.</h2>
-  <div style="margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px">
+  <div class="fordel-kort" style="margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px">
     <div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 18px; padding: 32px">
       <span style="width: 48px; height: 48px; border-radius: 12px; background: #E8F2F2; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E6B70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></span>
       <h3 style="margin: 20px 0 8px; font-size: 21px; font-weight: 700">Kundene kommer tilbake</h3>
@@ -179,7 +182,7 @@ input[type=text],input[type=tel]{box-sizing:border-box}
   <div style="max-width: 1200px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 24px">
     <p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9FCBCC">Slik fungerer det</p>
     <h2 style="margin: 12px 0 0; max-width: 760px; font-family: 'Inter Tight', sans-serif; font-size: clamp(29px, 4.8vw, 42px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em">Tre steg. Ikke noe nytt system å lære.</h2>
-    <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 28px">
+    <div class="steg-liste" style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 28px">
       <div style="display: flex; gap: 16px"><span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #36506A; color: #9FCBCC; font-family: 'Inter Tight', sans-serif; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span><div><h3 style="margin: 6px 0 6px; font-size: 18px; font-weight: 700">Registrer jobben</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C2D0D8">Velg båten og trykk på det som er gjort. Legg til motortimer og detaljer hvis dere vil, og velg når neste service skal være.</p></div></div>
       <div style="display: flex; gap: 16px"><span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #36506A; color: #9FCBCC; font-family: 'Inter Tight', sans-serif; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span><div><h3 style="margin: 6px 0 6px; font-size: 18px; font-weight: 700">Kunden får historikken</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C2D0D8">Kunden får en lenke på e-post eller SMS og ser jobben i båtens servicehefte – med verkstedets navn.</p></div></div>
       <div style="display: flex; gap: 16px"><span style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #36506A; color: #9FCBCC; font-family: 'Inter Tight', sans-serif; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><div><h3 style="margin: 6px 0 6px; font-size: 18px; font-weight: 700">Påminnelse neste sesong</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C2D0D8">Før sjøsetting sender dere en ferdig utfylt påminnelse. Kunden ringer dere – ikke en konkurrent.</p></div></div>
