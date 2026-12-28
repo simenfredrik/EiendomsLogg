@@ -68,6 +68,14 @@ function feiltekst(e) {
   if (/Invalid login credentials/i.test(m)) return 'Feil e-post eller passord.';
   if (/already registered|already exists/i.test(m)) return 'Det finnes allerede en konto med denne e-postadressen. Logg inn i stedet.';
   if (/Password should be at least/i.test(m)) return 'Passordet må ha minst 6 tegn.';
+  if (/Email not confirmed/i.test(m)) return 'E-postadressen er ikke bekreftet ennå. Trykk på lenken i e-posten vi sendte da du opprettet kontoen.';
+  if (/rate limit|after \d+ seconds|too many requests/i.test(m)) return 'For mange forsøk på kort tid. Vent litt og prøv igjen.';
+  if (/weak|easy to guess|pwned/i.test(m)) return 'Passordet er for lett å gjette. Velg et annet passord.';
+  if (/should be different from the old/i.test(m)) return 'Det nye passordet må være forskjellig fra det gamle.';
+  if (/expired|invalid.*(token|link|otp)|(token|link|otp).*invalid/i.test(m)) return 'Lenken er utløpt eller allerede brukt. Be om en ny.';
+  if (/(email|e-mail).*invalid|invalid.*(email|format)/i.test(m)) return 'E-postadressen ser ikke riktig ut. Sjekk at den er skrevet riktig.';
+  if (/Signups? not allowed/i.test(m)) return 'Det går ikke å opprette nye kontoer akkurat nå. Send oss en e-post på enkelordenaa@gmail.com.';
+  if (/session missing|Auth session/i.test(m)) return 'Du er logget ut. Logg inn på nytt.';
   if (/row-level security|permission denied/i.test(m)) return 'Du har ikke tilgang til å gjøre dette.';
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Får ikke kontakt med serveren. Sjekk nettet og prøv igjen.';
   if (/bl_bat_slett|violates row-level security.*bl_bat/i.test(m)) return 'Båten har servicehistorikk og kan ikke slettes.';
@@ -132,6 +140,7 @@ async function rute() {
   const knytt = new URLSearchParams(location.search).get('knytt');
   try {
     if (S.gjenoppretter) return visNyttPassord();
+    if (S.lastFeil) { await lastBruker(); S.lastFeil = null; } // fikk ikke hentet verkstedet ved oppstart: prøv igjen før noe vises
     if (!S.bruker) {
       tegnMeny();
       if (del[0] === 'registrer') return visRegistrer(knytt ? 'eier' : params.get('som'));
@@ -939,12 +948,21 @@ async function visImport() {
         ${hopp.dato ? `<p class="hjelp" style="color:var(--danger)">${hopp.dato} ${hopp.dato === 1 ? 'dato' : 'datoer'} for neste service kunne ikke leses, og blir stående tom${hopp.dato === 1 ? '' : 'me'}. Skriv datoen som 15.04.2027.</p>` : ''}
         <p id="im" class="melding" hidden></p>
         <button class="knapp primar" type="button" id="importer" ${ut.length ? '' : 'disabled'}>Importer ${ut.length} ${ut.length === 1 ? 'båt' : 'båter'}</button>`;
+      let lagret = 0; // svikter nettet underveis, fortsetter neste trykk der det stoppet, så ingen båter lagres dobbelt
       document.getElementById('importer').onclick = async (ev) => {
         const k = ev.target; k.disabled = true; k.textContent = 'Importerer …';
         try {
-          for (let i = 0; i < ut.length; i += 100) await sjekk(await sb.from('bl_bat').insert(ut.slice(i, i + 100)));
+          while (lagret < ut.length) { await sjekk(await sb.from('bl_bat').insert(ut.slice(lagret, lagret + 100))); lagret = Math.min(lagret + 100, ut.length); }
           location.hash = '#/baater';
-        } catch (e) { melding(document.getElementById('im'), feiltekst(e)); k.disabled = false; k.textContent = `Importer ${ut.length} båter`; }
+        } catch (e) {
+          k.disabled = false;
+          if (lagret) {
+            steg2.querySelectorAll('select').forEach((s) => { s.disabled = true; }); // samme kolonner for resten
+            const rest = ut.length - lagret;
+            melding(document.getElementById('im'), `${feiltekst(e)} ${lagret} av ${ut.length} båter er lagret. Trykk «Importer resten» for å fortsette der det stoppet.`);
+            k.textContent = `Importer resten (${rest} ${rest === 1 ? 'båt' : 'båter'})`;
+          } else { melding(document.getElementById('im'), feiltekst(e)); k.textContent = `Importer ${ut.length} ${ut.length === 1 ? 'båt' : 'båter'}`; }
+        }
       };
     };
     steg2.querySelectorAll('select').forEach((s) => s.onchange = oppdater);
@@ -1045,7 +1063,8 @@ async function visEierBat(id) {
 // ---------- oppstart ----------
 sb.auth.onAuthStateChange((hendelse) => { if (hendelse === 'PASSWORD_RECOVERY') { S.gjenoppretter = true; rute(); } });
 window.addEventListener('hashchange', rute);
-try { await lastBruker(); } catch (e) { console.error(e); }
+// Svikter nettet mens et innlogget verksted hentes, skal ikke «Om verkstedet» vises som om verkstedet ikke finnes.
+try { await lastBruker(); } catch (e) { console.error(e); if (S.bruker) S.lastFeil = e; }
 rute();
 </script>
 </body>
