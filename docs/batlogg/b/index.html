@@ -130,7 +130,7 @@ function feil(t) { app.innerHTML = `<div class="kort smal tom"><h2>Fant ikke ser
 // Nettet eller serveren svikter: heftet finnes trolig, så ikke skriv «Fant ikke».
 function ikkeHentet() { app.innerHTML = '<div class="kort smal tom"><h2>Får ikke hentet serviceheftet</h2><p>Sjekk at du har nett, og prøv igjen om litt.</p><button class="knapp mork" type="button" onclick="location.reload()">Prøv igjen</button></div>'; }
 
-if (!token && !demo) feil('Lenken er ufullstendig. Kopier hele lenken fra e-posten eller meldingen.');
+if (!token && !demo) feil('Lenken er ufullstendig. Kopier hele lenken fra e-posten eller meldingen, eller be verkstedet sende den på nytt.');
 else {
   const { data, error } = demo ? { data: DEMO, error: null } : await hentHefte(token);
   if (error) ikkeHentet();
